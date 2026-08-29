@@ -1,0 +1,76 @@
+# Chess Coach
+
+Android-first chess coaching platform. Chess and coaching decisions live in the portable C++20 core; the Android application is a Kotlin/Compose client over a small C ABI.
+
+## Current milestones
+
+### ChessCore 1.0 candidate
+
+- Deterministic FEN parser/serializer and legal move generator (including castling, en passant and promotion)
+- Known-position perft verification through depth 4, including Kiwipete and an en-passant endgame
+- Checkmate, stalemate, fifty-move, threefold-repetition, and insufficient-material detection
+- SAN generation/parsing and PGN import/export over a platform-neutral game representation
+- Position signals: material, king safety, development, pawn-structure and immediate threats
+- Evidence-based player skill model and transparent training priority calculation
+- Stable JSON C API (including PGN and perft), JNI bridge, and Android Compose shell
+
+### Chess Intelligence 1.0 candidate
+
+- Platform-neutral asynchronous `ChessEngine` contract with request IDs
+- Structured depth/nodes/time/MultiPV limits, scores, PVs, progress, and terminal results
+- Transport-independent UCI protocol parser/client
+- POSIX process transport with no shell command execution
+- Asynchronous Stockfish adapter with latest-request cancellation
+- Deterministic cancellable `MockEngine` for CI and coaching tests
+- Engine-evidence-only move analysis with side-to-move score normalization
+- Fake UCI executable for end-to-end adapter tests without Stockfish
+
+### Game Analysis 1.0 candidate
+
+- Asynchronous serial job scheduler and batch queue over `ChessEngine`
+- Position-by-position engine analysis with cancellation and progress
+- Complete pre/post engine evidence retained for every played move
+- Versioned position cache keys covering engine build, options, limits, and analyzer version
+- Thread-safe memory cache and append-oriented persistent file cache
+- Cross-game position reuse with game-level report fingerprints
+- Deterministic move-quality summaries kept separate from chess diagnosis
+
+### Chess Diagnosis 1.0 candidate
+
+- Explicit proven-engine, proven-board, and inferred-diagnosis provenance
+- Material, best-line capture, hanging-piece, fork, absolute-pin, check, and mate evidence
+- High-confidence king-zone, development, doubled-pawn, and piece-activity signals
+- Deterministic mistake classifier with configurable thresholds, depth-aware confidence, and severity
+- Whole-game diagnosis reports and diagnosis counts
+- No player-history, weakness, training, or LLM decisions in the diagnosis layer
+
+### Player Evidence 1.0 candidate
+
+- Truly immutable observation objects with no mutation API
+- Deterministic version-aware evidence IDs
+- One append-only observation per primary or secondary diagnosis
+- Player, game, move, timestamp, severity, confidence, context, and source provenance
+- Lossless versioned serialization with canonical-ID validation
+- Idempotent memory and persistent file stores with conflict rejection
+- No aggregation, skill estimate, weakness label, curriculum, training, or LLM dependency
+
+## Repository layout
+
+- `core/` shared C++20 chess and coaching systems
+- `android/` Android application and JNI bridge
+- `content/` versioned concepts/curriculum content
+- `docs/` architectural decisions and API contracts
+
+## Build the core locally
+
+The core has no third-party dependencies. With CMake installed:
+
+```sh
+cmake -S core -B build/core
+cmake --build build/core
+ctest --test-dir build/core --output-on-failure
+```
+
+Android builds require Android Studio/JDK 17 plus the Android SDK/NDK. The repository deliberately does not vendor Stockfish; distribution and source-availability obligations must be reviewed before a real binary is added.
+
+See the `docs/` directory for the correctness contract of each completed candidate milestone, including `docs/player-evidence.md`.

@@ -1,0 +1,8 @@
+{
+  "id": "threat_recognition",
+  "name": "Threat Recognition",
+  "difficulty": 1,
+  "prerequisites": ["attack_defense"],
+  "learningObjectives": ["identify_opponent_forcing_moves", "find_hanging_pieces"],
+  "commonMisconceptions": ["an_attacking_move_is_safe_without_a_threat_scan"]
+}

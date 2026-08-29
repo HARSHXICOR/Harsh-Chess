@@ -1,0 +1,59 @@
+cmake_minimum_required(VERSION 3.22)
+project(chess_coach_core VERSION 0.5.0 LANGUAGES CXX)
+find_package(Threads REQUIRED)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(chess_coach_core STATIC
+    src/chess_core.cpp
+    src/game.cpp
+    src/coaching.cpp
+    src/api.cpp
+    src/engine/analysis.cpp
+    src/engine/uci.cpp
+    src/engine/process_transport_posix.cpp
+    src/engine/mock_engine.cpp
+    src/engine/stockfish_engine.cpp
+    src/analysis/move_analysis.cpp
+    src/analysis/analysis_cache.cpp
+    src/analysis/game_analyzer.cpp
+    src/diagnosis/diagnosis.cpp
+    src/diagnosis/tactical_evidence.cpp
+    src/diagnosis/positional_evidence.cpp
+    src/diagnosis/mistake_classifier.cpp
+    src/player_evidence/evidence.cpp
+    src/player_evidence/adapter.cpp
+    src/player_evidence/serialization.cpp
+    src/player_evidence/store.cpp
+)
+target_include_directories(chess_coach_core PUBLIC include)
+target_compile_options(chess_coach_core PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(chess_coach_core PUBLIC Threads::Threads)
+
+add_executable(core_tests tests/core_tests.cpp)
+target_link_libraries(core_tests PRIVATE chess_coach_core)
+add_executable(uci_tests tests/uci_tests.cpp)
+target_link_libraries(uci_tests PRIVATE chess_coach_core)
+add_executable(engine_tests tests/engine_tests.cpp)
+target_link_libraries(engine_tests PRIVATE chess_coach_core)
+add_executable(fake_uci_engine tests/fake_uci_engine.cpp)
+add_dependencies(engine_tests fake_uci_engine)
+target_compile_definitions(engine_tests PRIVATE FAKE_UCI_ENGINE_PATH="$<TARGET_FILE:fake_uci_engine>")
+add_executable(analysis_tests tests/analysis_tests.cpp)
+target_link_libraries(analysis_tests PRIVATE chess_coach_core)
+add_executable(game_analysis_tests tests/game_analysis_tests.cpp)
+target_link_libraries(game_analysis_tests PRIVATE chess_coach_core)
+add_executable(diagnosis_tests tests/diagnosis_tests.cpp)
+target_link_libraries(diagnosis_tests PRIVATE chess_coach_core)
+add_executable(player_evidence_tests tests/player_evidence_tests.cpp)
+target_link_libraries(player_evidence_tests PRIVATE chess_coach_core)
+enable_testing()
+add_test(NAME core_tests COMMAND core_tests)
+add_test(NAME uci_tests COMMAND uci_tests)
+add_test(NAME engine_tests COMMAND engine_tests)
+add_test(NAME analysis_tests COMMAND analysis_tests)
+add_test(NAME game_analysis_tests COMMAND game_analysis_tests)
+add_test(NAME diagnosis_tests COMMAND diagnosis_tests)
+add_test(NAME player_evidence_tests COMMAND player_evidence_tests)

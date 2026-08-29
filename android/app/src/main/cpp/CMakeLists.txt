@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(chesscoach_android)
+add_library(chesscoach SHARED
+    native_bridge.cpp
+    ../../../../../core/src/chess_core.cpp
+    ../../../../../core/src/game.cpp
+    ../../../../../core/src/coaching.cpp
+    ../../../../../core/src/api.cpp
+    ../../../../../core/src/engine/analysis.cpp
+    ../../../../../core/src/engine/uci.cpp
+    ../../../../../core/src/engine/process_transport_posix.cpp
+    ../../../../../core/src/engine/mock_engine.cpp
+    ../../../../../core/src/engine/stockfish_engine.cpp
+    ../../../../../core/src/analysis/move_analysis.cpp
+    ../../../../../core/src/analysis/analysis_cache.cpp
+    ../../../../../core/src/analysis/game_analyzer.cpp
+    ../../../../../core/src/diagnosis/diagnosis.cpp
+    ../../../../../core/src/diagnosis/tactical_evidence.cpp
+    ../../../../../core/src/diagnosis/positional_evidence.cpp
+    ../../../../../core/src/diagnosis/mistake_classifier.cpp
+    ../../../../../core/src/player_evidence/evidence.cpp
+    ../../../../../core/src/player_evidence/adapter.cpp
+    ../../../../../core/src/player_evidence/serialization.cpp
+    ../../../../../core/src/player_evidence/store.cpp
+)
+target_include_directories(chesscoach PRIVATE ../../../../../core/include)
+target_compile_features(chesscoach PRIVATE cxx_std_20)
+target_compile_options(chesscoach PRIVATE -Wall -Wextra -Wpedantic)
