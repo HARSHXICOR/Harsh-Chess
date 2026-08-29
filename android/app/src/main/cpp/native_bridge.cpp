@@ -28,11 +28,6 @@ Java_com_chesscoach_android_core_NativeCoach_validateMove(JNIEnv* env, jobject, 
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_chesscoach_android_core_NativeCoach_demoTrainingPlan(JNIEnv* env, jobject, jint minutes) {
-    return take(env, cc_demo_training_plan_json(minutes));
-}
-
-extern "C" JNIEXPORT jstring JNICALL
 Java_com_chesscoach_android_core_NativeCoach_perft(JNIEnv* env, jobject, jstring fen, jint depth) {
     const char* chars = env->GetStringUTFChars(fen, nullptr);
     const char* response = cc_perft_json(chars, depth);

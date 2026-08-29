@@ -1,6 +1,6 @@
 # Chess Coach
 
-Android-first chess coaching platform. Chess and coaching decisions live in the portable C++20 core; the Android application is a Kotlin/Compose client over a small C ABI.
+Android-first chess coaching platform. Chess truth, diagnosis, evidence, player estimates, and structured coaching priorities live in the portable C++20 core; the Android application is a Kotlin/Compose client over a small C ABI.
 
 ## Current milestones
 
@@ -11,7 +11,6 @@ Android-first chess coaching platform. Chess and coaching decisions live in the 
 - Checkmate, stalemate, fifty-move, threefold-repetition, and insufficient-material detection
 - SAN generation/parsing and PGN import/export over a platform-neutral game representation
 - Position signals: material, king safety, development, pawn-structure and immediate threats
-- Evidence-based player skill model and transparent training priority calculation
 - Stable JSON C API (including PGN and perft), JNI bridge, and Android Compose shell
 
 ### Chess Intelligence 1.0 candidate
@@ -54,9 +53,43 @@ Android-first chess coaching platform. Chess and coaching decisions live in the 
 - Idempotent memory and persistent file stores with conflict rejection
 - No aggregation, skill estimate, weakness label, curriculum, training, or LLM dependency
 
+### Player Model 1.0 candidate
+
+- Versioned eight-skill taxonomy with category-only graph nodes
+- Explicit versioned diagnosis-to-skill mappings with weights and directions
+- Neutral-prior bounded estimates, confidence, and independent-game accounting
+- Recency decay, recent/historical windows, and evidence-gated trend detection
+- Per-game contribution caps so repeated events in one game do not imitate exposure
+- Sorted supporting evidence IDs and deterministic, lossless model snapshots
+- Model/taxonomy/mapping/config invalidation coordinates
+- Retention remains unknown; no labels, recommendations, curriculum, Elo, psychology, or LLM
+
+### Coaching Decision Engine 1.0 candidate
+
+- Explicit candidate generation for every modeled skill
+- Minimum evidence, independent-game, and confidence eligibility gates
+- Observable weakness, confidence, recency, trend, curriculum, readiness, cooldown, and dependency factors
+- Versioned acyclic prerequisite policy that blocks unready advanced skills
+- Deterministic primary and secondary priority ranking with explicit unknown outcomes
+- Complete rationale codes, selected evidence IDs, and source-model provenance
+- Lossless `CD1` decision serialization with canonical-ID validation
+- Policy/config/prerequisite/model/taxonomy/mapping invalidation
+- No exercises, lessons, curriculum execution, language generation, adaptive difficulty, UI, or LLM
+
+### Training Engine 1.0 candidate
+
+- Versioned `TrainingContent` format with source provenance and typed chess tasks
+- ChessCore validation of canonical FENs, legal acceptable moves, and legal solution lines
+- Deterministic memory and read-only file catalogs ordered by skill, difficulty, and content ID
+- Fixed-policy duration and primary/secondary objective allocation
+- Self-contained exercises with stable content, exercise, and session identities
+- Lossless `TC1` content and `TS1` session serialization with tamper rejection
+- Player/decision/model/policy/catalog/engine provenance and invalidation
+- No attempt scoring, results, training evidence, adaptation, content generation, teaching, UI, or LLM
+
 ## Repository layout
 
-- `core/` shared C++20 chess and coaching systems
+- `core/` shared C++20 chess-intelligence systems
 - `android/` Android application and JNI bridge
 - `content/` versioned concepts/curriculum content
 - `docs/` architectural decisions and API contracts
@@ -73,4 +106,4 @@ ctest --test-dir build/core --output-on-failure
 
 Android builds require Android Studio/JDK 17 plus the Android SDK/NDK. The repository deliberately does not vendor Stockfish; distribution and source-availability obligations must be reviewed before a real binary is added.
 
-See the `docs/` directory for the correctness contract of each completed candidate milestone, including `docs/player-evidence.md`.
+See the `docs/` directory for milestone contracts and the complete system flow, including `docs/training-engine.md` and `docs/system-flow.md`.

@@ -20,14 +20,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun ChessCoachApp() {
-    var output by remember { mutableStateOf("Ready. Analyze the starting position or request today’s deterministic training plan.") }
+    var output by remember { mutableStateOf("Ready. Analyze the starting position with the shared chess core.") }
     MaterialTheme {
         Scaffold(topBar = { TopAppBar(title = { Text("Chess Coach") }) }) { padding ->
             Column(Modifier.padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Coaching engine vertical slice", style = MaterialTheme.typography.titleLarge)
-                Text("Chess truth and training decisions run locally in the shared C++ core.")
+                Text("Chess intelligence foundation", style = MaterialTheme.typography.titleLarge)
+                Text("Chess truth and evidence-backed systems run locally in the shared C++ core.")
                 Button(onClick = { output = NativeCoach.analyzePosition(START_FEN) }) { Text("Analyze position") }
-                Button(onClick = { output = NativeCoach.demoTrainingPlan(20) }) { Text("Generate 20-minute plan") }
                 HorizontalDivider()
                 Text(output, style = MaterialTheme.typography.bodySmall)
             }

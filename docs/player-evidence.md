@@ -104,4 +104,4 @@ Player queries return observations ordered by timestamp, game ID, move index, th
 
 ## Stop boundary
 
-Player Model is intentionally not part of this milestone. The next design question is how to aggregate many heterogeneous immutable observations into calibrated skill estimates while retaining evidence IDs and uncertainty. No such aggregation is implemented here.
+Player Model remains outside this subsystem. Its downstream implementation reads these immutable observations and may rebuild estimates, but it cannot mutate the evidence store or move aggregation into this layer.

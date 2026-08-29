@@ -1,6 +1,5 @@
 #include "chess_coach/chess_core.h"
 #include "chess_coach/api.h"
-#include "chess_coach/coaching.h"
 #include "chess_coach/game.h"
 
 #include <cassert>
@@ -145,14 +144,8 @@ void test_san_and_game_representation() {
     assert(fools_mate.metadata().result == "0-1");
 }
 
-void test_coaching_slice() {
-    PlayerModel model;
-    model.record({SkillId::ThreatRecognition, Outcome::Failure, 3, .9, 1});
-    assert(model.state(SkillId::ThreatRecognition).rating < 50);
-    assert(!TrainingPlanner{}.recommend(model, 20, 100).empty());
-}
-
 void test_c_api() {
+    assert(std::string(cc_core_version()) == "0.8.0");
     const char* perft = cc_perft_json("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", 2);
     assert(std::string(perft).find("\"nodes\":400") != std::string::npos);
     cc_free_string(perft);
@@ -169,7 +162,6 @@ int main() {
     test_special_moves();
     test_terminal_and_draw_states();
     test_san_and_game_representation();
-    test_coaching_slice();
     test_c_api();
     std::cout << "all ChessCore tests passed\n";
 }

@@ -2,13 +2,13 @@
 
 ## Authority flow
 
-`Chess rules / engine facts → analysis → coaching evidence → player model → training decision → optional LLM explanation`
+`Chess rules / engine facts → analysis → diagnosis → player evidence → player model → coaching decision → training engine → future training result`
 
-The Android app never derives chess or coaching truth. Its JNI calls return structured JSON from `core/`. This makes the future iOS bridge consume exactly the same decisions.
+The Android app never derives chess truth or player estimates. Its JNI calls return structured JSON from `core/`. This keeps future platform bridges thin.
 
 ## Current scope
 
-The repository contains the first proven seams of the complete system: verified chess rules and games, structured position signals, engine analysis boundaries, player evidence, and recommendations. Persistence, sync, game-level analysis orchestration, and an LLM gateway remain separate subsequent increments; none are faked in the UI.
+The repository contains verified chess rules and games, structured engine analysis, whole-game orchestration, diagnosis, immutable player evidence, deterministic player-skill estimates, structured coaching priorities, validated chess content, and deterministic training sessions. Attempt evaluation, training results/evidence, adaptation, sync, and an LLM gateway remain separate subsequent increments; none are faked in the UI.
 
 ChessCore now also supports SAN/PGN and complete game snapshots. Chess Intelligence adds a platform-neutral asynchronous `ChessEngine`; Stockfish is one adapter behind UCI/process boundaries, while deterministic tests use `MockEngine`. Move analysis remains engine evidence and does not directly update coaching diagnoses.
 
@@ -16,11 +16,17 @@ Game Analysis sequences whole games through that interface, caches versioned pos
 
 Chess Diagnosis consumes those aligned results and adds deterministic board evidence plus explicitly marked chess inferences. It remains player-agnostic: recurring behavior and skill hypotheses are downstream responsibilities.
 
-Player Evidence attaches immutable occurrence and source provenance to each diagnosis. It is append-only and performs no aggregation, allowing future player-model algorithms to be recalculated without rewriting historical observations.
+Player Evidence attaches immutable occurrence and source provenance to each diagnosis. It is append-only and performs no aggregation, allowing Player Model versions to be rebuilt without rewriting historical observations.
+
+Player Model applies a versioned skill graph and evidence mapping to those observations. It separates estimated level from confidence, caps correlated contributions within one game, applies recency without deleting history, exposes gated trends, and retains every supporting evidence ID. Retention is unknown because ordinary games are not controlled retention measurements. The model emits no coaching or training decision.
+
+The Coaching Decision Engine consumes a complete model snapshot plus available curriculum skills and recent priority activity. It gates unknown states, applies a versioned prerequisite policy, exposes every ranking factor and rationale code, and emits deterministic primary/secondary objectives. It does not select or generate training.
+
+Training Engine consumes that decision without changing its objectives. It validates authored chess interactions through ChessCore, selects catalog content with a fixed versioned policy, and emits self-contained deterministic sessions. It does not score attempts or feed results back into Player Evidence.
 
 ## Native API rules
 
 - C functions return heap-allocated UTF-8 JSON, released only with `cc_free_string`.
 - JSON is a transport boundary; domain state remains C++ types.
-- Android JNI never contains chess/coaching logic.
-- Add API fields compatibly. Version behavioural changes in the response and coaching logic.
+- Android JNI never contains chess-intelligence logic.
+- Add API fields compatibly. Version behavioural changes in domain contracts.

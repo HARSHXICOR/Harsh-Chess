@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(chess_coach_core VERSION 0.5.0 LANGUAGES CXX)
+project(chess_coach_core VERSION 0.8.0 LANGUAGES CXX)
 find_package(Threads REQUIRED)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -9,7 +9,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(chess_coach_core STATIC
     src/chess_core.cpp
     src/game.cpp
-    src/coaching.cpp
     src/api.cpp
     src/engine/analysis.cpp
     src/engine/uci.cpp
@@ -27,6 +26,19 @@ add_library(chess_coach_core STATIC
     src/player_evidence/adapter.cpp
     src/player_evidence/serialization.cpp
     src/player_evidence/store.cpp
+    src/player/skill.cpp
+    src/player/skill_graph.cpp
+    src/player/evidence_mapping.cpp
+    src/player/player_model.cpp
+    src/player/model_snapshot.cpp
+    src/coaching/coaching_candidate.cpp
+    src/coaching/coaching_decision.cpp
+    src/coaching/coaching_policy.cpp
+    src/training/training_content.cpp
+    src/training/training_catalog.cpp
+    src/training/training_exercise.cpp
+    src/training/training_session.cpp
+    src/training/training_engine.cpp
 )
 target_include_directories(chess_coach_core PUBLIC include)
 target_compile_options(chess_coach_core PRIVATE -Wall -Wextra -Wpedantic)
@@ -49,6 +61,14 @@ add_executable(diagnosis_tests tests/diagnosis_tests.cpp)
 target_link_libraries(diagnosis_tests PRIVATE chess_coach_core)
 add_executable(player_evidence_tests tests/player_evidence_tests.cpp)
 target_link_libraries(player_evidence_tests PRIVATE chess_coach_core)
+add_executable(player_model_tests tests/player_model_tests.cpp)
+target_link_libraries(player_model_tests PRIVATE chess_coach_core)
+add_executable(coaching_decision_tests tests/coaching_decision_tests.cpp)
+target_link_libraries(coaching_decision_tests PRIVATE chess_coach_core)
+add_executable(training_engine_tests tests/training_engine_tests.cpp)
+target_link_libraries(training_engine_tests PRIVATE chess_coach_core)
+target_compile_definitions(training_engine_tests PRIVATE
+    BUNDLED_TRAINING_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../content/training/foundation-starter.tc1")
 enable_testing()
 add_test(NAME core_tests COMMAND core_tests)
 add_test(NAME uci_tests COMMAND uci_tests)
@@ -57,3 +77,6 @@ add_test(NAME analysis_tests COMMAND analysis_tests)
 add_test(NAME game_analysis_tests COMMAND game_analysis_tests)
 add_test(NAME diagnosis_tests COMMAND diagnosis_tests)
 add_test(NAME player_evidence_tests COMMAND player_evidence_tests)
+add_test(NAME player_model_tests COMMAND player_model_tests)
+add_test(NAME coaching_decision_tests COMMAND coaching_decision_tests)
+add_test(NAME training_engine_tests COMMAND training_engine_tests)
