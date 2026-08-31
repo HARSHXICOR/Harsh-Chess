@@ -87,6 +87,17 @@ Android-first chess coaching platform. Chess truth, diagnosis, evidence, player 
 - Player/decision/model/policy/catalog/engine provenance and invalidation
 - No attempt scoring, results, training evidence, adaptation, content generation, teaching, UI, or LLM
 
+### Training Results & Learning Evidence 1.0 candidate
+
+- Immutable raw attempts that preserve complete submitted UCI trajectories, timing, hints, and client provenance
+- Deterministic replay against the exact session exercise with typed exact, accepted, incorrect, illegal, and malformed judgments
+- Explicit first-attempt success, retry success, completed-unsolved, and abandoned outcomes
+- Separate active and elapsed timing with strict ordered, non-overlapping attempt validation
+- Immutable results embedding content snapshots plus session/decision/model/policy/catalog/engine provenance
+- One-result-to-one-observation learning-evidence adapter with recognition, calculation, and decision-execution capabilities
+- Lossless `TA1`, `TR1`, and `TLE1` serialization and idempotent append-only memory/file stores
+- Training evidence remains separate from game evidence and does not update Player Model; no adaptation, retention inference, curriculum, UI, or LLM
+
 ## Repository layout
 
 - `core/` shared C++20 chess-intelligence systems
@@ -106,4 +117,4 @@ ctest --test-dir build/core --output-on-failure
 
 Android builds require Android Studio/JDK 17 plus the Android SDK/NDK. The repository deliberately does not vendor Stockfish; distribution and source-availability obligations must be reviewed before a real binary is added.
 
-See the `docs/` directory for milestone contracts and the complete system flow, including `docs/training-engine.md` and `docs/system-flow.md`.
+See the `docs/` directory for milestone contracts and the complete system flow, including `docs/training-engine.md`, `docs/training-results-evidence.md`, and `docs/system-flow.md`.

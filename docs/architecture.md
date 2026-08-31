@@ -2,13 +2,13 @@
 
 ## Authority flow
 
-`Chess rules / engine facts → analysis → diagnosis → player evidence → player model → coaching decision → training engine → future training result`
+`Chess rules / engine facts → analysis → diagnosis → game evidence → player model → coaching decision → training engine → attempt → result → separate training evidence`
 
 The Android app never derives chess truth or player estimates. Its JNI calls return structured JSON from `core/`. This keeps future platform bridges thin.
 
 ## Current scope
 
-The repository contains verified chess rules and games, structured engine analysis, whole-game orchestration, diagnosis, immutable player evidence, deterministic player-skill estimates, structured coaching priorities, validated chess content, and deterministic training sessions. Attempt evaluation, training results/evidence, adaptation, sync, and an LLM gateway remain separate subsequent increments; none are faked in the UI.
+The repository contains verified chess rules and games, structured engine analysis, whole-game orchestration, diagnosis, immutable game evidence, deterministic player-skill estimates, structured coaching priorities, validated chess content, deterministic training sessions, attempt evaluation, immutable results, and separate training learning evidence. Player-model feedback from training, adaptation, sync, and an LLM gateway remain subsequent increments; none are faked in the UI.
 
 ChessCore now also supports SAN/PGN and complete game snapshots. Chess Intelligence adds a platform-neutral asynchronous `ChessEngine`; Stockfish is one adapter behind UCI/process boundaries, while deterministic tests use `MockEngine`. Move analysis remains engine evidence and does not directly update coaching diagnoses.
 
@@ -23,6 +23,8 @@ Player Model applies a versioned skill graph and evidence mapping to those obser
 The Coaching Decision Engine consumes a complete model snapshot plus available curriculum skills and recent priority activity. It gates unknown states, applies a versioned prerequisite policy, exposes every ranking factor and rationale code, and emits deterministic primary/secondary objectives. It does not select or generate training.
 
 Training Engine consumes that decision without changing its objectives. It validates authored chess interactions through ChessCore, selects catalog content with a fixed versioned policy, and emits self-contained deterministic sessions. It does not score attempts or feed results back into Player Evidence.
+
+Training Results records raw attempt trajectories and deterministically replays them against the exact session exercise. It emits immutable results and converts each result into one separate training-learning observation. Training evidence is not `PlayerEvidence`, is stored independently, and is not yet consumed by Player Model; this prevents controlled practice outcomes from being silently treated as ordinary game diagnoses.
 
 ## Native API rules
 

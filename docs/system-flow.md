@@ -18,7 +18,7 @@ flowchart TB
         Analysis[Game Analysis<br/>scheduler · cache · pre/post evidence]
         Diagnosis[Chess Diagnosis<br/>engine facts · board facts · inferences]
         GameEvidence[Immutable Game PlayerEvidence]
-        EvidenceStore[(Append-only Evidence Store)]
+        EvidenceStore[(Game Evidence Store)]
         Model[Player Model<br/>estimate · confidence · recency · trend]
         Game --> Analysis --> Diagnosis --> GameEvidence --> EvidenceStore --> Model
         Core --> Analysis
@@ -44,13 +44,21 @@ flowchart TB
 
     Player --> Game
 
-    subgraph FutureFeedback[Future result/evidence boundary]
-        Attempt[Training Attempt]
-        Result[Training Result]
-        TrainingEvidence[Immutable Training Evidence]
-        Player -. response .-> Attempt
-        Session -.-> Attempt -.-> Result -.-> TrainingEvidence -.-> EvidenceStore
+    subgraph TrainingMeasurement[Training Results & Learning Evidence 1.0]
+        Attempt[Immutable Training Attempt<br/>moves · timing · hints · source]
+        Evaluator[Deterministic Evaluator<br/>legal replay · typed judgment]
+        Result[Immutable Training Result<br/>trajectory · outcome · provenance]
+        ResultStore[(Training Result Store)]
+        TrainingEvidence[Immutable Training Learning Evidence]
+        TrainingEvidenceStore[(Training Learning Evidence Store)]
+        Player --> Attempt
+        Session --> Attempt
+        Session --> Evaluator
+        Attempt --> Evaluator --> Result --> ResultStore
+        Result --> TrainingEvidence --> TrainingEvidenceStore
     end
+
+    TrainingEvidenceStore -. future model ingestion .-> Model
 
     subgraph Explanation[Future explanation authority]
         Context[Structured Coach Context<br/>facts · evidence · model · decision · result]
@@ -63,11 +71,12 @@ flowchart TB
 
     classDef implemented fill:#dff7e5,stroke:#207a3c,color:#102a18;
     classDef future fill:#f4f4f5,stroke:#71717a,color:#27272a,stroke-dasharray: 5 5;
-    class Core,Engine,UCI,Process,Stockfish,Game,Analysis,Diagnosis,GameEvidence,EvidenceStore,Model,Curriculum,Activity,Decision,Catalog,Training,Session implemented;
-    class Attempt,Result,TrainingEvidence,Context,LLM future;
+    class Core,Engine,UCI,Process,Stockfish,Game,Analysis,Diagnosis,GameEvidence,EvidenceStore,Model,Curriculum,Activity,Decision,Catalog,Training,Session,Attempt,Evaluator,Result,ResultStore,TrainingEvidence,TrainingEvidenceStore implemented;
+    class Context,LLM future;
 ```
 
 Solid arrows are implemented authority and data flows. Dashed arrows are future
-boundaries. Stockfish supplies search facts; it does not diagnose or coach. The
-LLM will receive structured conclusions and explain them, never choose objectives
-or silently manufacture chess truth.
+boundaries. Training learning evidence is intentionally separate from game
+evidence, and Player Model does not consume it yet. Stockfish supplies search
+facts; it does not diagnose or coach. The LLM will receive structured conclusions
+and explain them, never choose objectives or silently manufacture chess truth.

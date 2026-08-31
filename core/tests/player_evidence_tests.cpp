@@ -32,7 +32,7 @@ struct Fixture {
 Fixture hanging_fixture() {
     Position before=*Position::from_fen("4k3/8/5n2/8/8/8/8/3QK3 w - - 0 1");
     Move move=*Position::move_from_uci("d1h5");
-    Position after=before;assert(after.apply(move));
+    Position after=before;const bool applied=after.apply(move);assert(applied);
     AnalyzedMove analyzed;
     analyzed.move={move,before.san_for(move),std::nullopt};
     analyzed.before.status=AnalysisStatus::Completed;
@@ -48,7 +48,7 @@ Fixture hanging_fixture() {
     analyzed.after.best_move="f6h5";
     analyzed.after.principal_variation={"f6h5"};
     analyzed.evidence=build_move_analysis(before,move,analyzed.before,analyzed.after,{},&analyzed.evidence_error);
-    Game game(before);assert(game.play(move));
+    Game game(before);const bool played=game.play(move);assert(played);
     GameAnalysisReport report;
     report.analysis_id=77;
     report.status=GameAnalysisStatus::Completed;
@@ -132,7 +132,7 @@ void test_move_timestamp_validation_and_no_diagnosis() {
     assert(!error.empty());
 
     Game quiet;
-    assert(quiet.play_san("e4"));
+    const bool played=quiet.play_san("e4");assert(played);
     GameDiagnosisReport no_diagnosis;
     no_diagnosis.game_hash=game_analysis_hash(quiet);
     no_diagnosis.moves.resize(1);

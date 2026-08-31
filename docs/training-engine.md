@@ -61,6 +61,9 @@ and rejects malformed, duplicate, tampered, non-canonical, or incompatible data.
 
 ## Stop boundary
 
-There is no `TrainingAttempt`, `TrainingResult`, training-evidence adapter,
-retention update, adaptive selection, lesson generator, puzzle generator, training
-game, cloud service, social feature, or UI in 1.0. Those require separate contracts.
+Training Engine 1.0 still owns no attempt evaluation or feedback behavior. The
+downstream `TrainingAttempt`, `TrainingResult`, and training-learning-evidence
+contracts now exist as the separate Training Results & Learning Evidence 1.0
+subsystem. Retention updates, Player Model ingestion, adaptive selection, lesson
+generation, puzzle generation, training games, cloud services, social features,
+and UI remain outside this boundary.

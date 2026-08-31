@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(chess_coach_core VERSION 0.8.0 LANGUAGES CXX)
+project(chess_coach_core VERSION 0.9.0 LANGUAGES CXX)
 find_package(Threads REQUIRED)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -39,6 +39,12 @@ add_library(chess_coach_core STATIC
     src/training/training_exercise.cpp
     src/training/training_session.cpp
     src/training/training_engine.cpp
+    src/training_result/training_attempt.cpp
+    src/training_result/training_evaluator.cpp
+    src/training_result/training_result.cpp
+    src/training_result/training_result_store.cpp
+    src/training_result/learning_evidence.cpp
+    src/training_result/learning_evidence_store.cpp
 )
 target_include_directories(chess_coach_core PUBLIC include)
 target_compile_options(chess_coach_core PRIVATE -Wall -Wextra -Wpedantic)
@@ -69,6 +75,32 @@ add_executable(training_engine_tests tests/training_engine_tests.cpp)
 target_link_libraries(training_engine_tests PRIVATE chess_coach_core)
 target_compile_definitions(training_engine_tests PRIVATE
     BUNDLED_TRAINING_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../content/training/foundation-starter.tc1")
+add_executable(training_results_tests tests/training_results_tests.cpp)
+target_link_libraries(training_results_tests PRIVATE chess_coach_core)
+
+# The test suites use assert() as their test oracle. Release defines NDEBUG by
+# default, which would otherwise remove the checks (and any setup accidentally
+# nested in them), making CI results meaningless and potentially unsafe.
+set(CHESS_COACH_TEST_TARGETS
+    core_tests
+    uci_tests
+    engine_tests
+    analysis_tests
+    game_analysis_tests
+    diagnosis_tests
+    player_evidence_tests
+    player_model_tests
+    coaching_decision_tests
+    training_engine_tests
+    training_results_tests
+)
+foreach(test_target IN LISTS CHESS_COACH_TEST_TARGETS)
+    if(MSVC)
+        target_compile_options(${test_target} PRIVATE /UNDEBUG)
+    else()
+        target_compile_options(${test_target} PRIVATE -UNDEBUG)
+    endif()
+endforeach()
 enable_testing()
 add_test(NAME core_tests COMMAND core_tests)
 add_test(NAME uci_tests COMMAND uci_tests)
@@ -80,3 +112,4 @@ add_test(NAME player_evidence_tests COMMAND player_evidence_tests)
 add_test(NAME player_model_tests COMMAND player_model_tests)
 add_test(NAME coaching_decision_tests COMMAND coaching_decision_tests)
 add_test(NAME training_engine_tests COMMAND training_engine_tests)
+add_test(NAME training_results_tests COMMAND training_results_tests)

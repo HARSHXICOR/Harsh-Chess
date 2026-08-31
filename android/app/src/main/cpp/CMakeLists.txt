@@ -34,6 +34,12 @@ add_library(chesscoach SHARED
     ../../../../../core/src/training/training_exercise.cpp
     ../../../../../core/src/training/training_session.cpp
     ../../../../../core/src/training/training_engine.cpp
+    ../../../../../core/src/training_result/training_attempt.cpp
+    ../../../../../core/src/training_result/training_evaluator.cpp
+    ../../../../../core/src/training_result/training_result.cpp
+    ../../../../../core/src/training_result/training_result_store.cpp
+    ../../../../../core/src/training_result/learning_evidence.cpp
+    ../../../../../core/src/training_result/learning_evidence_store.cpp
 )
 target_include_directories(chesscoach PRIVATE ../../../../../core/include)
 target_compile_features(chesscoach PRIVATE cxx_std_20)
