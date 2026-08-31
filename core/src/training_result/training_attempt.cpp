@@ -44,7 +44,10 @@ std::string stable_training_attempt_id(const TrainingAttemptInput& input,std::st
 }
 
 std::optional<TrainingAttempt> make_training_attempt(TrainingAttemptInput input,std::string* error) {
-    TrainingAttempt attempt(stable_training_attempt_id(input),std::move(input));
+    // Compute before moving input: constructor argument evaluation order differs
+    // between compilers, and hashing a moved-from input produces a non-canonical ID.
+    const std::string attempt_id=stable_training_attempt_id(input);
+    TrainingAttempt attempt(attempt_id,std::move(input));
     if(!validate(attempt,error))return std::nullopt;return attempt;
 }
 
