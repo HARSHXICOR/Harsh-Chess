@@ -36,6 +36,26 @@ of the read-only comparison run while retaining its exact provenance.
 
 `training-evidence.tle1` contains one canonical `TLE1` record per line.
 
+## Prepare game evidence
+
+Run the fixed, version-pinned analysis pipeline before the read-only calibration
+comparison. This writes sorted canonical `PE1` records and never changes PM1.1
+weights or snapshots.
+
+```sh
+./build/core/player_model_calibration_prepare \
+  --games-index calibration/private/player-001/games.tsv \
+  --output calibration/private/player-001/game-evidence.pe1 \
+  --stockfish /absolute/path/to/stockfish \
+  --player-id player-001 \
+  --engine-identity 'stockfish/18|macos-arm64|sha256:<verified-release-sha256>' \
+  --depth 15
+```
+
+Use `Threads=1`, fixed depth, and a recorded executable release digest for a
+repeatable pilot. The configured engine identity/configuration is embedded in
+each PE1 record and must exactly match the calibration manifest.
+
 ## Blind human assessment
 
 The assessment must be completed before its author sees the model comparison.

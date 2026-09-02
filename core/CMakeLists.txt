@@ -84,7 +84,8 @@ add_executable(player_model_source_investigation
     ../tools/player_model_validation/source_separation_investigation.cpp)
 target_link_libraries(player_model_source_investigation PRIVATE chess_coach_core)
 add_library(player_model_calibration_support STATIC
-    ../tools/player_model_calibration/calibration.cpp)
+    ../tools/player_model_calibration/calibration.cpp
+    ../tools/player_model_calibration/preparation.cpp)
 target_include_directories(player_model_calibration_support PUBLIC
     ../tools/player_model_calibration)
 target_compile_options(player_model_calibration_support PRIVATE -Wall -Wextra -Wpedantic)
@@ -92,9 +93,15 @@ target_link_libraries(player_model_calibration_support PUBLIC chess_coach_core)
 add_executable(player_model_calibration
     ../tools/player_model_calibration/main.cpp)
 target_link_libraries(player_model_calibration PRIVATE player_model_calibration_support)
+add_executable(player_model_calibration_prepare
+    ../tools/player_model_calibration/prepare_main.cpp)
+target_link_libraries(player_model_calibration_prepare PRIVATE player_model_calibration_support)
 add_executable(player_model_calibration_tests
     tests/player_model_calibration_tests.cpp)
 target_link_libraries(player_model_calibration_tests PRIVATE player_model_calibration_support)
+add_executable(player_model_calibration_preparation_tests
+    tests/player_model_calibration_preparation_tests.cpp)
+target_link_libraries(player_model_calibration_preparation_tests PRIVATE player_model_calibration_support)
 
 # The test suites use assert() as their test oracle. Release defines NDEBUG by
 # default, which would otherwise remove the checks (and any setup accidentally
@@ -114,6 +121,7 @@ set(CHESS_COACH_TEST_TARGETS
     player_model_validation
     player_model_source_investigation
     player_model_calibration_tests
+    player_model_calibration_preparation_tests
 )
 foreach(test_target IN LISTS CHESS_COACH_TEST_TARGETS)
     if(MSVC)
@@ -136,3 +144,4 @@ add_test(NAME training_engine_tests COMMAND training_engine_tests)
 add_test(NAME training_results_tests COMMAND training_results_tests)
 add_test(NAME player_model_source_investigation COMMAND player_model_source_investigation)
 add_test(NAME player_model_calibration_tests COMMAND player_model_calibration_tests)
+add_test(NAME player_model_calibration_preparation_tests COMMAND player_model_calibration_preparation_tests)
