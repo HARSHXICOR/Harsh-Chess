@@ -47,6 +47,7 @@ struct StockfishEngine::Impl {
         if (abandoned && abandoned->callback)
             abandoned->callback(cancelled_result(abandoned->id, abandoned->position, engine_info));
         wake.notify_all();
+        if (worker.joinable()) worker.join();
     }
 
     void run() {
@@ -113,7 +114,7 @@ struct StockfishEngine::Impl {
     std::atomic<RequestId> next_id{1};
     EngineInfo engine_info{"Stockfish (not initialized)", "", "UCI"};
     bool stopping{false};
-    std::jthread worker;
+    std::thread worker;
 };
 
 StockfishEngine::StockfishEngine(std::string executable_path,

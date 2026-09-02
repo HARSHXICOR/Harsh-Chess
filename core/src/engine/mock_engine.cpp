@@ -18,7 +18,10 @@ struct MockEngine::Impl {
     std::atomic<RequestId> next_id{1};
     std::mutex mutex;
     std::unordered_map<RequestId, std::shared_ptr<std::atomic_bool>> cancellations;
-    std::vector<std::jthread> workers;
+    ~Impl() {
+        for (auto& worker : workers) if (worker.joinable()) worker.join();
+    }
+    std::vector<std::thread> workers;
 };
 
 MockEngine::MockEngine(MockResponder responder, std::chrono::milliseconds latency)

@@ -96,6 +96,7 @@ struct GameAnalyzer::Impl {
             invoke_safely(job->completion, report);
         }
         wake.notify_all();
+        if (worker.joinable()) worker.join();
     }
 
     void run() {
@@ -222,7 +223,7 @@ struct GameAnalyzer::Impl {
     std::deque<std::shared_ptr<Job>> queue;
     std::unordered_map<GameAnalysisId, std::shared_ptr<Job>> jobs;
     bool stopping{false};
-    std::jthread worker;
+    std::thread worker;
 };
 
 GameAnalyzer::GameAnalyzer(std::shared_ptr<engine::ChessEngine> engine,

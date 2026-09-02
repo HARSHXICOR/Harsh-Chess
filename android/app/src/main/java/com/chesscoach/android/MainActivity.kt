@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun ChessCoachApp(exportStatus: String, canExportCalibration: Boolean, onExportCalibration: () -> Unit) {
     var output by remember { mutableStateOf("Ready. Analyze the starting position with the shared chess core.") }
     MaterialTheme {
