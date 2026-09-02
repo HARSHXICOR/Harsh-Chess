@@ -145,7 +145,7 @@ void test_san_and_game_representation() {
 }
 
 void test_c_api() {
-    assert(std::string(cc_core_version()) == "0.9.0");
+    assert(std::string(cc_core_version()) == "0.10.0");
     const char* perft = cc_perft_json("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", 2);
     assert(std::string(perft).find("\"nodes\":400") != std::string::npos);
     cc_free_string(perft);

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(chess_coach_core VERSION 0.9.0 LANGUAGES CXX)
+project(chess_coach_core VERSION 0.10.0 LANGUAGES CXX)
 find_package(Threads REQUIRED)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -31,6 +31,7 @@ add_library(chess_coach_core STATIC
     src/player/evidence_mapping.cpp
     src/player/player_model.cpp
     src/player/model_snapshot.cpp
+    src/player/training_evidence_policy.cpp
     src/coaching/coaching_candidate.cpp
     src/coaching/coaching_decision.cpp
     src/coaching/coaching_policy.cpp
@@ -77,6 +78,11 @@ target_compile_definitions(training_engine_tests PRIVATE
     BUNDLED_TRAINING_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../content/training/foundation-starter.tc1")
 add_executable(training_results_tests tests/training_results_tests.cpp)
 target_link_libraries(training_results_tests PRIVATE chess_coach_core)
+add_executable(player_model_validation ../tools/player_model_validation/main.cpp)
+target_link_libraries(player_model_validation PRIVATE chess_coach_core)
+add_executable(player_model_source_investigation
+    ../tools/player_model_validation/source_separation_investigation.cpp)
+target_link_libraries(player_model_source_investigation PRIVATE chess_coach_core)
 
 # The test suites use assert() as their test oracle. Release defines NDEBUG by
 # default, which would otherwise remove the checks (and any setup accidentally
@@ -93,6 +99,8 @@ set(CHESS_COACH_TEST_TARGETS
     coaching_decision_tests
     training_engine_tests
     training_results_tests
+    player_model_validation
+    player_model_source_investigation
 )
 foreach(test_target IN LISTS CHESS_COACH_TEST_TARGETS)
     if(MSVC)
@@ -113,3 +121,4 @@ add_test(NAME player_model_tests COMMAND player_model_tests)
 add_test(NAME coaching_decision_tests COMMAND coaching_decision_tests)
 add_test(NAME training_engine_tests COMMAND training_engine_tests)
 add_test(NAME training_results_tests COMMAND training_results_tests)
+add_test(NAME player_model_source_investigation COMMAND player_model_source_investigation)

@@ -53,16 +53,20 @@ Android-first chess coaching platform. Chess truth, diagnosis, evidence, player 
 - Idempotent memory and persistent file stores with conflict rejection
 - No aggregation, skill estimate, weakness label, curriculum, training, or LLM dependency
 
-### Player Model 1.0 candidate
+### Player Model 1.1 candidate
 
 - Versioned eight-skill taxonomy with category-only graph nodes
 - Explicit versioned diagnosis-to-skill mappings with weights and directions
 - Neutral-prior bounded estimates, confidence, and independent-game accounting
 - Recency decay, recent/historical windows, and evidence-gated trend detection
 - Per-game contribution caps so repeated events in one game do not imitate exposure
+- Separate fusion of canonical game evidence and controlled training-learning evidence
+- Versioned interpretation of capability, difficulty, attempts, hints, exactness, outcome, and engagement
+- Per-session and per-content caps so puzzle repetition cannot imitate diverse practice
+- Separate game/training/capability counts, source digests, policy provenance, and supporting IDs
 - Sorted supporting evidence IDs and deterministic, lossless model snapshots
 - Model/taxonomy/mapping/config invalidation coordinates
-- Retention remains unknown; no labels, recommendations, curriculum, Elo, psychology, or LLM
+- Backward-readable PM1.0 snapshots; retention remains unknown; no recommendations, curriculum, Elo, psychology, or LLM
 
 ### Coaching Decision Engine 1.0 candidate
 
@@ -96,7 +100,17 @@ Android-first chess coaching platform. Chess truth, diagnosis, evidence, player 
 - Immutable results embedding content snapshots plus session/decision/model/policy/catalog/engine provenance
 - One-result-to-one-observation learning-evidence adapter with recognition, calculation, and decision-execution capabilities
 - Lossless `TA1`, `TR1`, and `TLE1` serialization and idempotent append-only memory/file stores
-- Training evidence remains separate from game evidence and does not update Player Model; no adaptation, retention inference, curriculum, UI, or LLM
+- Training evidence remains separate from game evidence; PM1.1 interprets it through a versioned policy, with no adaptation, retention inference, curriculum, UI, or LLM
+
+### Player Model 1.1 Validation and Source Separation Investigation
+
+- Deterministic validation harness for skill mapping, source separation, repetition resistance, and difficulty direction
+- Machine-readable JSON and human-readable Markdown reports
+- Real PGN/training intake protocol and structured human disagreement log
+- Mapping, repetition, and difficulty scenarios currently pass
+- The `0.8388` source-separation result is fully reconciled by an independent contribution ledger and seven counterfactuals
+- Classification is `INCONCLUSIVE — REQUIRES HUMAN DATA`; no implementation bug was found and no production constants were changed
+- Human calibration on 20–50 genuine games is pending; Adaptive Training remains blocked
 
 ## Repository layout
 
@@ -117,4 +131,4 @@ ctest --test-dir build/core --output-on-failure
 
 Android builds require Android Studio/JDK 17 plus the Android SDK/NDK. The repository deliberately does not vendor Stockfish; distribution and source-availability obligations must be reviewed before a real binary is added.
 
-See the `docs/` directory for milestone contracts and the complete system flow, including `docs/training-engine.md`, `docs/training-results-evidence.md`, and `docs/system-flow.md`.
+See the `docs/` directory for milestone contracts and the complete system flow. The PM1.1 validation harness and current disagreement are under `tools/player_model_validation/`.

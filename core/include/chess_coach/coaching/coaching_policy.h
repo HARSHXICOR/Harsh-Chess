@@ -31,7 +31,7 @@ struct SkillPrerequisite {
 
 struct CoachingPolicyConfig {
     std::string policy_version{"coaching-policy/1.0"};
-    std::string supported_model_version{"player-model/1.0"};
+    std::string supported_model_version{"player-model/1.1"};
     std::string supported_taxonomy_version{"skill-taxonomy/1.0"};
     std::string supported_mapping_version{"skill-mapping/1.0"};
     std::size_t minimum_evidence_count{3};

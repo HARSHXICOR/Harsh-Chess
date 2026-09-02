@@ -58,7 +58,8 @@ flowchart TB
         Result --> TrainingEvidence --> TrainingEvidenceStore
     end
 
-    TrainingEvidenceStore -. future model ingestion .-> Model
+    TrainingPolicy[Training Evidence Policy<br/>capability · difficulty · assistance · correlation caps]
+    TrainingEvidenceStore --> TrainingPolicy --> Model
 
     subgraph Explanation[Future explanation authority]
         Context[Structured Coach Context<br/>facts · evidence · model · decision · result]
@@ -71,12 +72,12 @@ flowchart TB
 
     classDef implemented fill:#dff7e5,stroke:#207a3c,color:#102a18;
     classDef future fill:#f4f4f5,stroke:#71717a,color:#27272a,stroke-dasharray: 5 5;
-    class Core,Engine,UCI,Process,Stockfish,Game,Analysis,Diagnosis,GameEvidence,EvidenceStore,Model,Curriculum,Activity,Decision,Catalog,Training,Session,Attempt,Evaluator,Result,ResultStore,TrainingEvidence,TrainingEvidenceStore implemented;
+    class Core,Engine,UCI,Process,Stockfish,Game,Analysis,Diagnosis,GameEvidence,EvidenceStore,Model,Curriculum,Activity,Decision,Catalog,Training,Session,Attempt,Evaluator,Result,ResultStore,TrainingEvidence,TrainingEvidenceStore,TrainingPolicy implemented;
     class Context,LLM future;
 ```
 
 Solid arrows are implemented authority and data flows. Dashed arrows are future
-boundaries. Training learning evidence is intentionally separate from game
-evidence, and Player Model does not consume it yet. Stockfish supplies search
+boundaries. Training learning evidence remains distinct from game evidence and
+enters Player Model only through its versioned interpretation policy. Stockfish supplies search
 facts; it does not diagnose or coach. The LLM will receive structured conclusions
 and explain them, never choose objectives or silently manufacture chess truth.

@@ -225,12 +225,9 @@ void test_serialization_and_version_invalidation() {
 }
 
 void test_no_priority_needed_and_invalid_inputs() {
-    auto model=model_from({});
+    auto model=model_from(observations(DiagnosisType::HangingPiece,"no-need",3));
     auto& threat=model.skills.front();
-    threat.estimated_level=0.8;threat.confidence=0.8;threat.evidence_count=3;
-    threat.independent_game_count=3;threat.recent_performance=0.8;
-    threat.last_observed_at_ms=now-day;
-    threat.supporting_evidence_ids={"pe-a","pe-b","pe-c"};
+    threat.estimated_level=0.8;threat.confidence=0.8;threat.recent_performance=0.8;
     model.snapshot_id=stable_snapshot_id(model);
     const CoachingPolicy policy;
     const auto no_need=policy.decide(model,{{SkillId::ThreatRecognition,true,1.0}});

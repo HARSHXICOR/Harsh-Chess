@@ -83,6 +83,20 @@ std::string canonical_payload(const ModelSnapshot& snapshot) {
         add(std::to_string(state.supporting_evidence_ids.size()));
         for(const auto& id:state.supporting_evidence_ids)add(id);
     }
+    if(!snapshot.training_interpretation_version.empty()){
+        add("PM11");add(snapshot.training_interpretation_version);
+        add(snapshot.training_interpretation_fingerprint);add(snapshot.source_game_evidence_digest);
+        add(snapshot.source_training_evidence_digest);add(std::to_string(snapshot.game_evidence_count));
+        add(std::to_string(snapshot.training_evidence_count));
+        for(const auto& state:snapshot.skills){
+            add(std::to_string(state.game_evidence_count));add(std::to_string(state.training_evidence_count));
+            add(std::to_string(state.independent_training_session_count));
+            add(std::to_string(state.distinct_training_content_count));
+            add(std::to_string(state.recognition_evidence_count));
+            add(std::to_string(state.calculation_evidence_count));
+            add(std::to_string(state.execution_evidence_count));
+        }
+    }
     return result;
 }
 
@@ -120,15 +134,24 @@ std::vector<std::string_view> split(std::string_view value) {
 bool ModelSnapshot::is_compatible(std::string_view expected_model_version,
                                   std::string_view expected_taxonomy_version,
                                   std::string_view expected_mapping_version,
-                                  std::string_view expected_config_fingerprint) const {
+                                  std::string_view expected_config_fingerprint,
+                                  std::string_view expected_training_version,
+                                  std::string_view expected_training_fingerprint) const {
     return model_version==expected_model_version&&taxonomy_version==expected_taxonomy_version&&
-        mapping_version==expected_mapping_version&&config_fingerprint==expected_config_fingerprint;
+        mapping_version==expected_mapping_version&&config_fingerprint==expected_config_fingerprint&&
+        (expected_training_version.empty()||training_interpretation_version==expected_training_version)&&
+        (expected_training_fingerprint.empty()||training_interpretation_fingerprint==expected_training_fingerprint);
 }
 
 std::string stable_source_evidence_digest(const std::vector<std::string>& sorted_evidence_ids) {
     std::string canonical;
     for(const auto& id:sorted_evidence_ids)append_length_delimited(canonical,id);
     return digest128(canonical,"pes1_");
+}
+
+std::string stable_training_evidence_digest(const std::vector<std::string>& sorted_evidence_ids) {
+    std::string canonical;for(const auto& id:sorted_evidence_ids)append_length_delimited(canonical,id);
+    return digest128(canonical,"tes1_");
 }
 
 std::string stable_snapshot_id(const ModelSnapshot& snapshot) {
@@ -164,6 +187,23 @@ std::string serialize(const ModelSnapshot& snapshot) {
         append_token(output,hex_encode(state.mapping_version));
         append_token(output,std::to_string(state.supporting_evidence_ids.size()));
         for(const auto& id:state.supporting_evidence_ids)append_token(output,hex_encode(id));
+    }
+    if(!snapshot.training_interpretation_version.empty()){
+        append_token(output,"PM11");append_token(output,hex_encode(snapshot.training_interpretation_version));
+        append_token(output,hex_encode(snapshot.training_interpretation_fingerprint));
+        append_token(output,hex_encode(snapshot.source_game_evidence_digest));
+        append_token(output,hex_encode(snapshot.source_training_evidence_digest));
+        append_token(output,std::to_string(snapshot.game_evidence_count));
+        append_token(output,std::to_string(snapshot.training_evidence_count));
+        for(const auto& state:snapshot.skills){
+            append_token(output,std::to_string(state.game_evidence_count));
+            append_token(output,std::to_string(state.training_evidence_count));
+            append_token(output,std::to_string(state.independent_training_session_count));
+            append_token(output,std::to_string(state.distinct_training_content_count));
+            append_token(output,std::to_string(state.recognition_evidence_count));
+            append_token(output,std::to_string(state.calculation_evidence_count));
+            append_token(output,std::to_string(state.execution_evidence_count));
+        }
     }
     return output;
 }
@@ -268,7 +308,59 @@ std::optional<ModelSnapshot> deserialize_model_snapshot(
             return fail("observed skill state has no last-observed time");
         snapshot.skills.push_back(std::move(state));
     }
+    if(cursor<tokens.size()){
+        const auto extension=next();if(!extension||*extension!="PM11")return fail("unknown model snapshot extension");
+        auto training_version=next_string();auto training_fingerprint=next_string();
+        auto game_digest=next_string();auto training_digest=next_string();
+        const auto game_count_token=next();const auto training_count_token=next();
+        if(!training_version||!training_fingerprint||!game_digest||!training_digest||!game_count_token||!training_count_token||
+           !parse_integer(*game_count_token,snapshot.game_evidence_count)||
+           !parse_integer(*training_count_token,snapshot.training_evidence_count))return fail("invalid PM1.1 snapshot extension");
+        snapshot.training_interpretation_version=std::move(*training_version);
+        snapshot.training_interpretation_fingerprint=std::move(*training_fingerprint);
+        snapshot.source_game_evidence_digest=std::move(*game_digest);
+        snapshot.source_training_evidence_digest=std::move(*training_digest);
+        std::set<std::string> unique_game_ids,unique_training_ids;
+        for(auto& state:snapshot.skills){
+            const auto game=next();const auto training=next();const auto sessions=next();const auto contents=next();
+            const auto recognition=next();const auto calculation=next();const auto execution=next();
+            if(!game||!training||!sessions||!contents||!recognition||!calculation||!execution||
+               !parse_integer(*game,state.game_evidence_count)||!parse_integer(*training,state.training_evidence_count)||
+               !parse_integer(*sessions,state.independent_training_session_count)||
+               !parse_integer(*contents,state.distinct_training_content_count)||
+               !parse_integer(*recognition,state.recognition_evidence_count)||
+               !parse_integer(*calculation,state.calculation_evidence_count)||
+               !parse_integer(*execution,state.execution_evidence_count))return fail("invalid PM1.1 skill extension");
+            std::size_t state_game_ids=0,state_training_ids=0;
+            for(const auto& id:state.supporting_evidence_ids){
+                if(id.starts_with("pe1_")){++state_game_ids;unique_game_ids.insert(id);}
+                else if(id.starts_with("tle1_")){++state_training_ids;unique_training_ids.insert(id);}
+                else return fail("PM1.1 supporting evidence type is unknown");
+            }
+            if(state.game_evidence_count+state.training_evidence_count!=state.evidence_count||
+               state_game_ids!=state.game_evidence_count||state_training_ids!=state.training_evidence_count||
+               state.independent_game_count>state.game_evidence_count||
+               state.independent_training_session_count>state.training_evidence_count||
+               state.distinct_training_content_count>state.training_evidence_count||
+               state.recognition_evidence_count+state.calculation_evidence_count+state.execution_evidence_count!=state.training_evidence_count)
+                return fail("PM1.1 skill evidence counts are inconsistent");
+        }
+        std::vector<std::string> game_ids(unique_game_ids.begin(),unique_game_ids.end());
+        std::vector<std::string> training_ids(unique_training_ids.begin(),unique_training_ids.end());
+        std::vector<std::string> all_ids=game_ids;all_ids.insert(all_ids.end(),training_ids.begin(),training_ids.end());
+        std::sort(all_ids.begin(),all_ids.end());
+        if(snapshot.training_interpretation_version.empty()||snapshot.training_interpretation_fingerprint.empty()||
+           snapshot.source_game_evidence_digest.size()!=37||!snapshot.source_game_evidence_digest.starts_with("pes1_")||
+           snapshot.source_training_evidence_digest.size()!=37||!snapshot.source_training_evidence_digest.starts_with("tes1_")||
+           unique_game_ids.size()!=snapshot.game_evidence_count||unique_training_ids.size()!=snapshot.training_evidence_count||
+           snapshot.source_game_evidence_digest!=stable_source_evidence_digest(game_ids)||
+           snapshot.source_training_evidence_digest!=stable_training_evidence_digest(training_ids)||
+           snapshot.source_evidence_digest!=stable_source_evidence_digest(all_ids))
+            return fail("PM1.1 snapshot provenance is invalid");
+    }
     if(cursor!=tokens.size())return fail("trailing model snapshot data");
+    if(snapshot.model_version=="player-model/1.1"&&snapshot.training_interpretation_version.empty())
+        return fail("Player Model 1.1 snapshot has no training interpretation policy");
     if(snapshot.snapshot_id!=stable_snapshot_id(snapshot))return fail("model snapshot identity mismatch");
     if(error)error->clear();
     return snapshot;

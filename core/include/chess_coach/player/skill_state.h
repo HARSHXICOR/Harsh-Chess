@@ -18,7 +18,14 @@ struct PlayerSkillState {
     double estimated_level{0.5};
     double confidence{0.0};
     std::size_t evidence_count{0};
+    std::size_t game_evidence_count{0};
+    std::size_t training_evidence_count{0};
     std::size_t independent_game_count{0};
+    std::size_t independent_training_session_count{0};
+    std::size_t distinct_training_content_count{0};
+    std::size_t recognition_evidence_count{0};
+    std::size_t calculation_evidence_count{0};
+    std::size_t execution_evidence_count{0};
     std::optional<double> recent_performance;
     std::optional<double> historical_performance;
     SkillTrend trend{SkillTrend::Unknown};

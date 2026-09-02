@@ -69,6 +69,7 @@ the audit chain independently of `PlayerEvidence`.
 
 ## Stop boundary
 
-Player Model still consumes game evidence only. Combining game and training
-evidence, retention inference, transfer measurement, adaptive difficulty,
-exercise spacing, curriculum execution, and AI coaching are future milestones.
+This subsystem still does not update Player Model itself. Player Model 1.1 now
+consumes its immutable output through a separate versioned interpretation policy.
+Retention inference, transfer measurement, adaptive difficulty, exercise spacing,
+curriculum execution, and AI coaching remain future milestones.

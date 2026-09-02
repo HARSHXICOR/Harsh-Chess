@@ -1,96 +1,108 @@
-# Player Model 1.0 design contract
+# Player Model 1.1 design contract
 
 ## Responsibility
 
-Player Model converts immutable `PlayerEvidence` observations into deterministic,
-auditable skill estimates. An estimate is an interpretation of evidence, never a
-chess fact and never a coaching decision.
+Player Model fuses immutable game `PlayerEvidence` with immutable
+`TrainingLearningEvidence` into deterministic, auditable skill estimates.
+An estimate is an interpretation of evidence, never a chess fact and never a
+coaching decision.
 
 ```text
-PlayerEvidence[] -> versioned mapping -> deterministic estimator -> ModelSnapshot
+GameEvidence[] + TrainingLearningEvidence[]
+        -> separate versioned mappings
+        -> deterministic estimator
+        -> ModelSnapshot
 ```
 
-The model does not recommend training, select curriculum, generate coaching
-language, infer personality or psychology, predict Elo, or produce categorical
-"bad at" labels.
+The model does not recommend training, select curriculum, generate language,
+infer personality, predict Elo, adapt difficulty, or schedule review.
 
 ## Epistemic boundary
 
-Game-diagnosis evidence records observed problems. It does not record every
-opportunity or a controlled success/failure trial. Player Model 1.0 therefore
-cannot estimate a literal error rate. It starts every skill at a neutral `0.5`
-prior and adjusts a bounded demonstrated-skill estimate using mapped diagnostic
-signals. Confidence describes support for that estimate; it is not the estimate.
+Game diagnoses record observed problems, not every opportunity. Training
+evidence records controlled task performance, not over-the-board application.
+The streams remain typed and independently attributable throughout fusion.
 
-More evidence can increase confidence without increasing skill. Repeated signals
-inside one game are capped so that one unusual game cannot dominate the model.
-Independent games increase confidence more than repeated observations from the
-same game. Presentation labels such as Emerging or Strong are outside the core.
+Training interpretation preserves recognition, calculation, and decision
+execution as distinct evidence capabilities. Difficulty changes information
+weight; retries, hints, accepted alternatives, abandonment, exactness, and active
+engagement change reliability. Timing does not create a speed claim because 1.1
+has no calibrated per-task time baseline.
 
-## Versioned skill graph
+The model starts each skill at a neutral prior. Estimated level and confidence
+remain separate: more evidence can raise confidence without raising skill.
 
-Taxonomy `skill-taxonomy/1.0` contains only skill leaves with explicit evidence
-mappings:
+## Correlation protection
 
-- Threat Recognition, Tactical Vision, Tactical Awareness, and Material Safety
-- Calculation
-- King Safety, Development, and Pawn Structure
+Game signals are capped per game. Training signals are capped per session and
+again per content identity across sessions. Qualified independent training
+support is bounded by both distinct sessions and distinct content. Consequently,
+repeating one puzzle cannot imitate exposure to many independent positions.
 
-The graph also contains non-estimated category nodes for navigation. Categories
-do not receive synthetic scores from their children.
+```text
+same content across many sessions -> one bounded content contribution
+many sessions + many content IDs   -> stronger independent support
+```
 
-Mapping `skill-mapping/1.0` explicitly records diagnosis type, target skill,
-weight, direction, and evidence type. A diagnosis may map to more than one skill.
-Changing taxonomy, mappings, or estimator semantics requires a new version and
-invalidates snapshots built with the old coordinate set.
+## Versioned interpretation
+
+Game diagnoses use `skill-mapping/1.0`. Training observations use the separate
+`training-evidence-policy/1.0`, whose complete configuration fingerprint is
+stored in every PM1.1 snapshot. Player Model configuration independently versions
+recency, priors, confidence, trend gates, and game/session/content caps.
+
+Changing taxonomy, either mapping, or estimator configuration invalidates a
+snapshot. The training policy never changes the original immutable evidence.
 
 ## Deterministic estimator
 
-For each mapped observation, reliability is derived from mapping weight,
-diagnosis confidence, severity, and primary/secondary role. Current estimates
-also apply exponential time decay using a configured half-life. Contributions
-are capped per game and combined with the neutral prior.
+Every mapped observation becomes a reliability-weighted support or challenge
+signal. Current estimates apply exponential recency decay and bounded correlated
+contributions before combining signals with the neutral prior.
 
-Confidence is a saturating function of effective evidence and independent-game
-coverage. It rises with support but is kept separate from the estimated level.
-Missing skills remain at the neutral prior with zero confidence and no fabricated
-last-observed time.
+Confidence is a saturating function of effective evidence and qualified
+independent game/training coverage. Recent and historical windows are interpreted
+with the same caps. Trends are emitted only when both windows meet the configured
+observation gate and their difference crosses the versioned threshold.
 
-Recent performance uses a fixed lookback window. Historical performance uses the
-older evidence outside that window. Trend is only emitted when both windows have
-enough observations and their difference clears a deterministic threshold;
-otherwise it is `Unknown` or `Stable`.
-
-Retention is always `Unknown` in 1.0. Ordinary game mistakes are not controlled,
-comparable retention measurements.
+Retention is always `Unknown` in 1.1. Neither ordinary game mistakes nor
+same-session training attempts are delayed, comparable retention measurements.
 
 ## Auditability and snapshots
 
-Every skill state retains sorted supporting evidence IDs, observation and game
-counts, recent/historical estimates when measurable, trend, uncertainty,
-last-observed time, and the relevant version coordinates. A snapshot records the
-player, as-of time, source-evidence digest, and deterministic snapshot ID.
+Each skill retains:
 
-`PM1` serialization round-trips every semantic field and rejects malformed,
-tampered, non-canonical, or version-incompatible data. Rebuilding from the same
-evidence, configuration, versions, and as-of time produces the same snapshot.
+- Total, game, and training contribution counts
+- Independent-game, qualified-session, and distinct-content counts
+- Recognition, calculation, and execution evidence counts
+- Estimated level, confidence, recent/historical performance, and gated trend
+- Sorted supporting evidence IDs and last-observed time
+- Model and game-mapping versions
+
+The snapshot retains separate and combined source-evidence digests, unique source
+counts, taxonomy/model/config versions, and training-policy version/fingerprint.
+Its stable identity covers the complete semantic payload.
+
+`PM1` serialization adds a backward-readable PM1.1 extension. Existing PM1.0
+records still deserialize, while PM1.1 compatibility rejects them. Malformed,
+tampered, non-canonical, or internally inconsistent provenance is rejected.
+Identical inputs in any order produce byte-for-byte equivalent snapshots.
 
 ## Stop boundary
 
-Player Model ends at evidence-backed estimates. The downstream Coaching Decision
-Engine may rank those estimates but cannot move policy into this layer. Exercises
-and scheduling belong to the future Training Planner and Adaptive Curriculum.
+Player Model ends at evidence-backed estimates. Coaching Decision may interpret
+those estimates downstream. Adaptive selection, retention, spacing, curriculum,
+and AI coaching remain outside PM1.1.
 
 ## Verified acceptance cases
 
-- Every estimated skill has at least one explicit mapping; category nodes have no score
-- Missing evidence yields a neutral estimate, zero confidence, unknown trend, and unknown retention
-- One diagnosis can support multiple independently auditable skill states
-- Repetition inside one game is capped and does not imitate independent exposure
-- Confidence rises with independent evidence without becoming the estimated level
-- Old evidence decays only in current interpretation and remains in provenance
-- Recent and historical windows produce improving, declining, stable, or unknown trends only when gated
-- Input order and identical retries do not change snapshot identity
-- Snapshot serialization is lossless and tampered identities are rejected
-- Evidence/player/time/schema/provenance conflicts are rejected
-- Model, taxonomy, mapping, or configuration changes invalidate old snapshots
+- Empty evidence yields neutral estimates, zero confidence, and unknown trend/retention
+- Game-only behavior remains deterministic and correlation-capped
+- Game and training evidence rebuild into one reproducible snapshot
+- First-try, assisted, accepted-alternative, failed, and difficulty-varying outcomes differ
+- Recognition, calculation, and execution remain separately auditable
+- Same-content repetition cannot imitate diverse independent practice
+- Duplicate observations are idempotent and conflicting identities are rejected
+- Input order does not affect estimates, digests, serialization, or snapshot identity
+- Training-policy/config/taxonomy/mapping changes invalidate compatibility
+- PM1.0 snapshots remain readable but are not accepted as PM1.1

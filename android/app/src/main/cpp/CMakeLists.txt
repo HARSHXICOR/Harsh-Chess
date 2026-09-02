@@ -26,6 +26,7 @@ add_library(chesscoach SHARED
     ../../../../../core/src/player/evidence_mapping.cpp
     ../../../../../core/src/player/player_model.cpp
     ../../../../../core/src/player/model_snapshot.cpp
+    ../../../../../core/src/player/training_evidence_policy.cpp
     ../../../../../core/src/coaching/coaching_candidate.cpp
     ../../../../../core/src/coaching/coaching_decision.cpp
     ../../../../../core/src/coaching/coaching_policy.cpp

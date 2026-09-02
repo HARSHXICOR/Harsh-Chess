@@ -18,13 +18,13 @@ Chess Diagnosis consumes those aligned results and adds deterministic board evid
 
 Player Evidence attaches immutable occurrence and source provenance to each diagnosis. It is append-only and performs no aggregation, allowing Player Model versions to be rebuilt without rewriting historical observations.
 
-Player Model applies a versioned skill graph and evidence mapping to those observations. It separates estimated level from confidence, caps correlated contributions within one game, applies recency without deleting history, exposes gated trends, and retains every supporting evidence ID. Retention is unknown because ordinary games are not controlled retention measurements. The model emits no coaching or training decision.
+Player Model 1.1 fuses game observations with separate controlled-training observations through independent versioned mappings. It separates estimated level from confidence, caps correlated contributions within games, sessions, and repeated content, applies recency without deleting history, exposes gated trends, and retains every supporting evidence ID and source digest. Retention remains unknown because same-session success is not a delayed retention measurement. The model emits no coaching or training decision.
 
 The Coaching Decision Engine consumes a complete model snapshot plus available curriculum skills and recent priority activity. It gates unknown states, applies a versioned prerequisite policy, exposes every ranking factor and rationale code, and emits deterministic primary/secondary objectives. It does not select or generate training.
 
 Training Engine consumes that decision without changing its objectives. It validates authored chess interactions through ChessCore, selects catalog content with a fixed versioned policy, and emits self-contained deterministic sessions. It does not score attempts or feed results back into Player Evidence.
 
-Training Results records raw attempt trajectories and deterministically replays them against the exact session exercise. It emits immutable results and converts each result into one separate training-learning observation. Training evidence is not `PlayerEvidence`, is stored independently, and is not yet consumed by Player Model; this prevents controlled practice outcomes from being silently treated as ordinary game diagnoses.
+Training Results records raw attempt trajectories and deterministically replays them against the exact session exercise. It emits immutable results and converts each result into one separate training-learning observation. Training evidence is not `PlayerEvidence` and remains independently stored. Player Model 1.1 consumes it through an explicit interpretation policy rather than silently treating controlled practice as an ordinary game diagnosis.
 
 ## Native API rules
 
