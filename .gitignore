@@ -5,3 +5,6 @@ build/
 local.properties
 *.iml
 .idea/
+calibration/private/*
+!calibration/private/.gitignore
+!calibration/private/README.md

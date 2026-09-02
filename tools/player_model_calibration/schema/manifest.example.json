@@ -1,0 +1,17 @@
+{
+  "schema": "pm-calibration-manifest/1.0",
+  "dataset_id": "private-player-001-pilot",
+  "player_id": "player-private-001",
+  "as_of_timestamp_ms": 1700086400000,
+  "games_index": "games.tsv",
+  "game_evidence": "game-evidence.pe1",
+  "training_evidence": "training-evidence.tle1",
+  "human_assessment": "assessment.ha1",
+  "engine_identity": "stockfish:exact-build-identity",
+  "engine_config": "depth=18;threads=1;hash=64;multiPV=1",
+  "game_analyzer_version": "game-analyzer/1.0",
+  "model_version": "player-model/1.1",
+  "taxonomy_version": "skill-taxonomy/1.0",
+  "mapping_version": "skill-mapping/1.0",
+  "training_policy_version": "training-evidence-policy/1.0"
+}

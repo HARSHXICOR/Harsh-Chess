@@ -112,12 +112,24 @@ Android-first chess coaching platform. Chess truth, diagnosis, evidence, player 
 - Classification is `INCONCLUSIVE — REQUIRES HUMAN DATA`; no implementation bug was found and no production constants were changed
 - Human calibration on 20–50 genuine games is pending; Adaptive Training remains blocked
 
+### Human Calibration Tooling 1.0
+
+- Strict versioned manifest and blind `HA1` assessment contracts
+- Canonical PGN, game-evidence, and training-evidence provenance validation
+- Hard production gate requiring at least 20 distinct games
+- Deterministic game-only, training-only, and fused PM1.1 rebuilds
+- Independently reconciled source weights and weighted-signal ledgers
+- Reproducible Markdown, JSON, and canonical snapshot outputs
+- Private calibration datasets excluded from Git by default
+- No automatic tuning, transfer inference, PM1.1 policy changes, or Adaptive Training
+
 ## Repository layout
 
 - `core/` shared C++20 chess-intelligence systems
 - `android/` Android application and JNI bridge
 - `content/` versioned concepts/curriculum content
 - `docs/` architectural decisions and API contracts
+- `calibration/private/` ignored location for consented player calibration data
 
 ## Build the core locally
 

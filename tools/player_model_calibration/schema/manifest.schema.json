@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harsh-chess.local/schema/pm-calibration-manifest-1.0.json",
+  "title": "PM1.1 human calibration manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "dataset_id",
+    "player_id",
+    "as_of_timestamp_ms",
+    "games_index",
+    "game_evidence",
+    "training_evidence",
+    "human_assessment",
+    "engine_identity",
+    "engine_config",
+    "game_analyzer_version",
+    "model_version",
+    "taxonomy_version",
+    "mapping_version",
+    "training_policy_version"
+  ],
+  "properties": {
+    "schema": { "const": "pm-calibration-manifest/1.0" },
+    "dataset_id": { "type": "string", "minLength": 1 },
+    "player_id": { "type": "string", "minLength": 1 },
+    "as_of_timestamp_ms": { "type": "integer", "minimum": 0 },
+    "games_index": { "$ref": "#/$defs/relativePath" },
+    "game_evidence": { "$ref": "#/$defs/relativePath" },
+    "training_evidence": { "$ref": "#/$defs/relativePath" },
+    "human_assessment": { "$ref": "#/$defs/relativePath" },
+    "engine_identity": { "type": "string", "minLength": 1 },
+    "engine_config": { "type": "string", "minLength": 1 },
+    "game_analyzer_version": { "type": "string", "minLength": 1 },
+    "model_version": { "const": "player-model/1.1" },
+    "taxonomy_version": { "const": "skill-taxonomy/1.0" },
+    "mapping_version": { "const": "skill-mapping/1.0" },
+    "training_policy_version": { "const": "training-evidence-policy/1.0" }
+  },
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "not": { "pattern": "(^/)|(^|/)\\.\\.(/|$)" }
+    }
+  }
+}
