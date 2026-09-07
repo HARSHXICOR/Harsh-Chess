@@ -42,3 +42,10 @@ Java_com_chesscoach_android_core_NativeCoach_parsePgn(JNIEnv* env, jobject, jstr
     env->ReleaseStringUTFChars(pgn, chars);
     return take(env, response);
 }
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_chesscoach_android_core_NativeCoach_evaluateTrainingAttempt(JNIEnv* env, jobject, jstring content, jstring player, jstring client, jlong started, jlong completed, jint hints, jstring moves) {
+    const char* a=env->GetStringUTFChars(content,nullptr);const char* b=env->GetStringUTFChars(player,nullptr);const char* c=env->GetStringUTFChars(client,nullptr);const char* d=env->GetStringUTFChars(moves,nullptr);
+    const char* response=cc_evaluate_training_attempt_json(a,b,c,started,completed,hints,d);
+    env->ReleaseStringUTFChars(content,a);env->ReleaseStringUTFChars(player,b);env->ReleaseStringUTFChars(client,c);env->ReleaseStringUTFChars(moves,d);return take(env,response);
+}

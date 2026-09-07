@@ -13,6 +13,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     packaging { jniLibs { useLegacyPackaging = false } }
+    sourceSets["main"].assets.srcDir("../../content")
 }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))

@@ -1,5 +1,6 @@
 #include "chess_coach/chess_core.h"
 #include "chess_coach/api.h"
+#include "chess_coach/training/training_content.h"
 #include "chess_coach/game.h"
 
 #include <cassert>
@@ -152,6 +153,21 @@ void test_c_api() {
     const char* game = cc_parse_pgn_json("[Result \"*\"]\n\n1. e4 e5 *");
     assert(std::string(game).find("\"san\":\"e4\"") != std::string::npos);
     cc_free_string(game);
+    chess_coach::training::TrainingContent content;
+    content.fen="4k3/8/8/8/8/8/5n2/3QK3 w - - 0 1";
+    content.skill=chess_coach::player::SkillId::ThreatRecognition;
+    content.task_type=chess_coach::training::TrainingTaskType::IdentifyThreat;
+    content.difficulty=chess_coach::training::TrainingDifficulty::Foundation;
+    content.solution_moves={"d1a4"};content.acceptable_moves={"d1a4"};
+    content.explanation_reference="test://threat";
+    content.source={chess_coach::training::TrainingContentSourceKind::Bundled,"core-test","1.0"};
+    content.content_id=chess_coach::training::stable_training_content_id(content);
+    const std::string encoded=chess_coach::training::serialize(content);
+    const char* training=cc_evaluate_training_attempt_json(encoded.c_str(),"player","client",1000,2000,0,"d1a4");
+    const std::string training_json(training);
+    assert(training_json.find("\"ok\":true")!=std::string::npos);
+    assert(training_json.find("\"evidence\":\"TLE1|")!=std::string::npos);
+    cc_free_string(training);
 }
 
 } // namespace
