@@ -18,6 +18,12 @@ Java_com_chesscoach_android_core_NativeCoach_analyzePosition(JNIEnv* env, jobjec
 }
 
 extern "C" JNIEXPORT jstring JNICALL
+Java_com_chesscoach_android_core_NativeCoach_computerMove(JNIEnv* env, jobject, jstring fen, jint depth) {
+    const char* chars=env->GetStringUTFChars(fen,nullptr);const char* response=cc_computer_move_json(chars,depth);
+    env->ReleaseStringUTFChars(fen,chars);return take(env,response);
+}
+
+extern "C" JNIEXPORT jstring JNICALL
 Java_com_chesscoach_android_core_NativeCoach_validateMove(JNIEnv* env, jobject, jstring fen, jstring uci) {
     const char* fenChars = env->GetStringUTFChars(fen, nullptr);
     const char* moveChars = env->GetStringUTFChars(uci, nullptr);

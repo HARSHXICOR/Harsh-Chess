@@ -30,9 +30,9 @@ object EmptyCalibrationExportDataSource : CalibrationExportDataSource {
 }
 
 class CalibrationExportWriter(private val contentResolver: ContentResolver) {
-    fun write(destination: Uri, playerId: String, sessions: List<CompletedTrainingSession>): ExportSummary {
+    fun write(destination: Uri, playerId: String, sessions: List<CompletedTrainingSession>, games:List<String> = emptyList()): ExportSummary {
         require(playerId.isNotBlank()) { "player ID is required" }
-        require(sessions.isNotEmpty()) { "select at least one completed session" }
+        require(sessions.isNotEmpty() || games.isNotEmpty()) { "complete training or save a game first" }
         require(sessions.all { it.sessionId.isNotBlank() && it.serializedLearningEvidence.isNotEmpty() }) {
             "each exported session must have evaluated learning evidence"
         }
@@ -46,6 +46,7 @@ class CalibrationExportWriter(private val contentResolver: ContentResolver) {
                 put(zip, "training-results.tr1", results.joinToString("\n", postfix = "\n"))
                 put(zip, "training-evidence.tle1", evidence.joinToString("\n", postfix = "\n"))
                 put(zip, "sessions.ts1", "$sessionRecords\n")
+                put(zip,"played-games.pgn",games.joinToString("\n\n"))
                 val manifest = """{
                   |  "schema": "chess-coach-calibration-export/1.0",
                   |  "player_id": "${json(playerId)}",
@@ -54,6 +55,7 @@ class CalibrationExportWriter(private val contentResolver: ContentResolver) {
                   |  "attempt_count": ${attempts.size},
                   |  "result_count": ${results.size},
                   |  "learning_evidence_count": ${evidence.size},
+                  |  "played_game_count": ${games.size},
                   |  "learning_evidence_sha256": "${sha256(evidence.joinToString("\n"))}",
                   |  "privacy": "user-directed-export; no-automatic-upload"
                   |}

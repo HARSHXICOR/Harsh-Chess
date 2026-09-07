@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var repository: TrainingRepository
     private val exportStatus=mutableStateOf("Your data stays on this device until you export it.")
     private val exporter=registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")){uri->
-        if(uri!=null)try{val summary=CalibrationExportWriter(contentResolver).write(uri,repository.playerId,repository.completedSessions());exportStatus.value="Exported ${summary.learningEvidence} evidence records."}
+        if(uri!=null)try{val summary=CalibrationExportWriter(contentResolver).write(uri,repository.playerId,repository.completedSessions(),repository.games());exportStatus.value="Exported ${summary.learningEvidence} evidence records and ${repository.games().size} games."}
         catch(error:Exception){exportStatus.value=error.message?:"Export failed."}
     }
     override fun onCreate(savedInstanceState:Bundle?)=super.onCreate(savedInstanceState).also{
@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
     var page by remember{mutableIntStateOf(0)}
     MaterialTheme{Scaffold(topBar={TopAppBar(title={Text("Chess Coach")})},bottomBar={NavigationBar{
         listOf("Train","Play","Data").forEachIndexed{i,label->NavigationBarItem(selected=page==i,onClick={page=i},icon={Text(listOf("♟","♜","▣")[i])},label={Text(label)})}
-    }}){padding->Box(Modifier.fillMaxSize().padding(padding).padding(14.dp)){when(page){0->TrainingScreen(repository);1->PlayScreen();else->DataScreen(repository,exportStatus,onExport)}}}}
+    }}){padding->Box(Modifier.fillMaxSize().padding(padding).padding(14.dp)){when(page){0->TrainingScreen(repository);1->PlayScreen(repository);else->DataScreen(repository,exportStatus,onExport)}}}}
 }
 
 @Composable private fun TrainingScreen(repository:TrainingRepository){
@@ -68,15 +68,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun PlayScreen(){var fen by remember{mutableStateOf(START_FEN)};var selected by remember{mutableStateOf<String?>(null)};var message by remember{mutableStateOf("Local two-player board. Tap a piece, then a destination.")};var ply by remember{mutableIntStateOf(0)}
-    Column(verticalArrangement=Arrangement.spacedBy(12.dp)){Text("Play",style=MaterialTheme.typography.headlineMedium);Text("Move ${ply/2+1} • ${if(ply%2==0)"White" else "Black"} to move")
-        ChessBoard(fen,selected){square->if(selected==null)selected=square else{val uci=selected+square;selected=null;val json=JSONObject(NativeCoach.validateMove(fen,uci));if(json.optBoolean("ok")){fen=json.getString("fen");ply++;message="Played $uci"}else message=json.optString("error","Illegal move")}}
-        Text(message);OutlinedButton(onClick={fen=START_FEN;selected=null;ply=0;message="New local game."}){Text("New game")};Text("This mode validates and records board state locally. Engine opponent and PGN game export are the next play-system boundary.",style=MaterialTheme.typography.bodySmall)}
+@Composable private fun PlayScreen(repository:TrainingRepository){var fen by remember{mutableStateOf(START_FEN)};var selected by remember{mutableStateOf<String?>(null)};var message by remember{mutableStateOf("You are White. Tap a piece, then a destination.")};var moves by remember{mutableStateOf(listOf<String>())};var finished by remember{mutableStateOf(false)}
+    fun pgn():String{val body=moves.chunked(2).mapIndexed{i,pair->"${i+1}. ${pair.joinToString(" ")}"}.joinToString(" ");return "[Event \"Chess Coach Computer Game\"]\n[White \"${repository.playerId}\"]\n[Black \"Chess Coach Computer\"]\n[Result \"*\"]\n\n$body *"}
+    Column(verticalArrangement=Arrangement.spacedBy(12.dp)){Text("Play computer",style=MaterialTheme.typography.headlineMedium);Text("${repository.playerId} • White",color=MaterialTheme.colorScheme.primary)
+        ChessBoard(fen,selected){square->if(!finished){if(selected==null)selected=square else{val uci=selected+square;selected=null;val human=JSONObject(NativeCoach.validateMove(fen,uci));if(human.optBoolean("ok")){fen=human.getString("fen");moves=moves+human.getString("san");if(human.getInt("status")!=0){finished=true;message="Game over."}else{message="Computer thinking…";val computer=JSONObject(NativeCoach.computerMove(fen,2));if(computer.optBoolean("ok")){fen=computer.getString("fen");moves=moves+computer.getString("san");message="Computer played ${computer.getString("san")}";if(computer.getInt("status")!=0)finished=true}}}else message=human.optString("error","Illegal move")}}}
+        Text(message);Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick={repository.saveGame(pgn());message="Game saved for export."},enabled=moves.isNotEmpty()){Text("Save game")};OutlinedButton(onClick={fen=START_FEN;selected=null;moves=emptyList();finished=false;message="New game. You are White."}){Text("New game")}}
+        Text(moves.chunked(2).mapIndexed{i,pair->"${i+1}. ${pair.joinToString(" ")}"}.joinToString("  "),style=MaterialTheme.typography.bodySmall)}
 }
 
-@Composable private fun DataScreen(repository:TrainingRepository,status:String,onExport:()->Unit){var refresh by remember{mutableIntStateOf(0)};val total=remember(refresh){repository.count()};val solved=remember(refresh){repository.solvedCount()}
-    Column(verticalArrangement=Arrangement.spacedBy(14.dp)){Text("Your training data",style=MaterialTheme.typography.headlineMedium);Text("$total completed exercises",style=MaterialTheme.typography.titleLarge);Text("$solved solved • ${total-solved} unsolved")
-        Button(onClick={onExport();refresh++},enabled=total>0){Text("Export calibration data")};Text(status);Text("The ZIP contains canonical TS1, TA1, TR1 and TLE1 records. Nothing is uploaded automatically.",style=MaterialTheme.typography.bodySmall)}
+@Composable private fun DataScreen(repository:TrainingRepository,status:String,onExport:()->Unit){var refresh by remember{mutableIntStateOf(0)};val total=remember(refresh){repository.count()};val solved=remember(refresh){repository.solvedCount()};var player by remember{mutableStateOf(repository.playerId)};var profileMessage by remember{mutableStateOf("")}
+    Column(verticalArrangement=Arrangement.spacedBy(14.dp)){Text("Player & data",style=MaterialTheme.typography.headlineMedium);OutlinedTextField(player,{player=it.lowercase().trim()},label={Text("Stable player ID")},modifier=Modifier.fillMaxWidth());Button(onClick={try{repository.setPlayerId(player);refresh++;profileMessage="Active player: $player"}catch(error:Exception){profileMessage=error.message?:"Invalid ID"}}){Text("Switch player")};Text(profileMessage)
+        ElevatedCard(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text("$total completed exercises",style=MaterialTheme.typography.titleLarge);Text("$solved solved • ${total-solved} unsolved • ${repository.games().size} saved games")}}
+        Button(onClick={onExport();refresh++},enabled=total>0||repository.games().isNotEmpty()){Text("Export model data")};Text(status);Text("The ZIP contains canonical TS1, TA1, TR1, TLE1 and raw PGN games. PGNs receive fixed Stockfish analysis on desktop. Nothing uploads automatically.",style=MaterialTheme.typography.bodySmall)}
 }
 
 @Composable private fun ChessBoard(fen:String,selected:String?,onSquare:(String)->Unit){val rows=remember(fen){decodeBoard(fen)};Column(Modifier.fillMaxWidth().aspectRatio(1f).border(1.dp,Color.DarkGray)){rows.forEachIndexed{rank,row->Row(Modifier.weight(1f)){row.forEachIndexed{file,piece->val square="${('a'.code+file).toChar()}${8-rank}";Box(Modifier.weight(1f).fillMaxHeight().background(if(square==selected)Color(0xFFF6F669) else if((rank+file)%2==0)Color(0xFFF0D9B5) else Color(0xFFB58863)).clickable{onSquare(square)},contentAlignment=Alignment.Center){Text(pieceSymbol(piece),fontSize=34.sp)}}}}}}

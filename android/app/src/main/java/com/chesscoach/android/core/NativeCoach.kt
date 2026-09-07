@@ -4,6 +4,7 @@ package com.chesscoach.android.core
 object NativeCoach {
     init { System.loadLibrary("chesscoach") }
     external fun analyzePosition(fen: String): String
+    external fun computerMove(fen: String, depth: Int): String
     external fun validateMove(fen: String, uci: String): String
     external fun perft(fen: String, depth: Int): String
     external fun parsePgn(pgn: String): String

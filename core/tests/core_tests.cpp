@@ -150,6 +150,10 @@ void test_c_api() {
     const char* perft = cc_perft_json("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", 2);
     assert(std::string(perft).find("\"nodes\":400") != std::string::npos);
     cc_free_string(perft);
+    const char* computer=cc_computer_move_json("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",2);
+    assert(std::string(computer).find("\"ok\":true")!=std::string::npos);
+    assert(std::string(computer).find("\"san\":")!=std::string::npos);
+    cc_free_string(computer);
     const char* game = cc_parse_pgn_json("[Result \"*\"]\n\n1. e4 e5 *");
     assert(std::string(game).find("\"san\":\"e4\"") != std::string::npos);
     cc_free_string(game);

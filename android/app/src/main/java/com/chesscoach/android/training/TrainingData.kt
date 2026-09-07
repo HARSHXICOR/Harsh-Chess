@@ -29,17 +29,21 @@ class TrainingRepository(context: Context) : CalibrationExportDataSource {
     private val preferences=context.getSharedPreferences("training-evidence-v1",Context.MODE_PRIVATE)
     val playerId: String get()=preferences.getString("player-id","local-player") ?: "local-player"
     val clientId: String get()=preferences.getString("client-id",null) ?: java.util.UUID.randomUUID().toString().also { preferences.edit().putString("client-id",it).apply() }
+    fun setPlayerId(value:String){require(value.matches(Regex("[a-z0-9][a-z0-9_-]{2,39}"))){"Use 3–40 lowercase letters, numbers, - or _."};preferences.edit().putString("player-id",value).apply()}
+    fun saveGame(pgn:String){val games=JSONArray(preferences.getString("games","[]"));games.put(JSONObject().put("profileId",playerId).put("pgn",pgn));preferences.edit().putString("games",games.toString()).apply()}
+    fun games():List<String>{val rows=JSONArray(preferences.getString("games","[]"));return (0 until rows.length()).mapNotNull{index->val value=rows.get(index);if(value is JSONObject){if(value.optString("profileId")==playerId)value.getString("pgn")else null}else if(playerId=="local-player")value.toString()else null}}
 
     fun save(nativeJson: String) {
-        val value=JSONObject(nativeJson);require(value.optBoolean("ok")){value.optString("error","evaluation failed")}
+        val value=JSONObject(nativeJson);require(value.optBoolean("ok")){value.optString("error","evaluation failed")};value.put("profileId",playerId)
         val stored=JSONArray(preferences.getString("completed","[]"));stored.put(value)
         preferences.edit().putString("completed",stored.toString()).apply()
     }
 
-    fun count(): Int=JSONArray(preferences.getString("completed","[]")).length()
-    fun solvedCount(): Int { val rows=JSONArray(preferences.getString("completed","[]"));return (0 until rows.length()).count { rows.getJSONObject(it).optBoolean("solved") } }
+    private fun currentRows():List<JSONObject>{val rows=JSONArray(preferences.getString("completed","[]"));return (0 until rows.length()).map{rows.getJSONObject(it)}.filter{it.optString("profileId","local-player")==playerId}}
+    fun count(): Int=currentRows().size
+    fun solvedCount(): Int=currentRows().count{it.optBoolean("solved")}
     override fun completedSessions(): List<CompletedTrainingSession> {
-        val rows=JSONArray(preferences.getString("completed","[]"));return (0 until rows.length()).map { rows.getJSONObject(it) }.map {
+        return currentRows().map {
             CompletedTrainingSession(it.getString("sessionId"),it.getString("session"),listOf(it.getString("attempt")),listOf(it.getString("result")),listOf(it.getString("evidence")))
         }
     }
