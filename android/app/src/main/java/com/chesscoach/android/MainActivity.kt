@@ -55,16 +55,17 @@ class MainActivity : ComponentActivity() {
     var completed by remember{mutableStateOf(false)};var started by remember{mutableLongStateOf(System.currentTimeMillis())};val exercise=exercises[index]
     fun choose(next:Int){index=next;selected=null;move="";hints=0;feedback="Tap a piece, then its destination.";completed=false;started=System.currentTimeMillis()}
     fun submit(){if(move.length !in 4..5||completed)return;val response=NativeCoach.evaluateTrainingAttempt(exercise.record,repository.playerId,repository.clientId,started,System.currentTimeMillis(),hints,move)
-        try{val json=JSONObject(response);if(json.optBoolean("ok")){repository.save(response);completed=true;feedback=if(json.optBoolean("solved"))"Correct. This result was saved." else "Incorrect. This result was saved as a real first-attempt outcome."}else feedback=json.optString("error")}
+        try{val json=JSONObject(response);if(json.optBoolean("ok")){repository.save(response);completed=true;feedback=if(json.optBoolean("solved"))"Correct! ${exercise.solutionExplanation}" else "That move does not solve the task. The attempt was saved honestly; review the explanation after trying again in a future session."}else feedback=json.optString("error")}
         catch(error:Exception){feedback="Could not save attempt: ${error.message}"}}
     LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)){
-        item{Text("Training session",style=MaterialTheme.typography.headlineMedium);Text("Exercise ${index+1} of ${exercises.size} • ${exercise.skill}")}
+        item{Text("Training session",style=MaterialTheme.typography.headlineMedium);Text("Exercise ${index+1} of ${exercises.size} • ${exercise.skill}");Text("${exercise.task} • ${exercise.difficulty}",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)}
         item{LinearProgressIndicator(progress={(index+1f)/exercises.size},modifier=Modifier.fillMaxWidth())}
+        item{ElevatedCard(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){Text("What to do",fontWeight=FontWeight.Bold);Text(exercise.instruction);Text("Why this matters",fontWeight=FontWeight.Bold);Text(exercise.why)}}}
         item{ChessBoard(exercise.fen,selected){square->if(!completed){if(selected==null)selected=square else{move=selected+square;selected=null}}}}
         item{Text("Your move: ${move.ifBlank{"—"}}",fontWeight=FontWeight.Bold);Text(feedback)}
-        item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick={submit()},enabled=move.isNotBlank()&&!completed){Text("Submit")};OutlinedButton(onClick={hints++;feedback="Hint: focus on the purpose of ${exercise.skill.lowercase()}."},enabled=!completed){Text("Hint ($hints)")};if(completed)Button(onClick={choose((index+1)%exercises.size)}){Text("Next")}}}
+        item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick={submit()},enabled=move.isNotBlank()&&!completed){Text("Submit")};OutlinedButton(onClick={if(hints<exercise.hints.size){feedback="Hint ${hints+1}: ${exercise.hints[hints]}";hints++}},enabled=!completed&&hints<exercise.hints.size){Text("Hint ${hints+1}")};if(completed)Button(onClick={choose((index+1)%exercises.size)}){Text("Next")}}}
         item{Text("Choose exercise",style=MaterialTheme.typography.titleMedium)}
-        itemsIndexed(exercises){i,item->ListItem(headlineContent={Text(item.skill)},supportingContent={Text("Bundled foundation exercise")},modifier=Modifier.clickable{choose(i)});HorizontalDivider()}
+        itemsIndexed(exercises){i,item->ListItem(headlineContent={Text(item.skill)},supportingContent={Text("${item.task} • ${item.difficulty}")},modifier=Modifier.clickable{choose(i)});HorizontalDivider()}
     }
 }
 
