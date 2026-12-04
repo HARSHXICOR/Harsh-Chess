@@ -1,0 +1,303 @@
+# Foundation Core training set, authoring source.
+#
+# Build the shipped catalog with:
+#   training_content_build content/training/foundation-core.authoring.txt content/training/foundation-core.tc1
+# The builder checks every position with ChessCore and a material/mate search
+# before it writes anything; see tools/training_content/README.md.
+#
+# Changing any text below changes that exercise's content ID, which is correct:
+# results keep a snapshot of the exact content the player saw.
+#
+# Status: engine-checked. A chess coach still needs to review the wording
+# before this set is used beyond calibration pilots.
+
+[exercise]
+id: fc-threat-back-rank
+set: foundation-core
+version: 1.0
+fen: 3r2k1/2R2ppp/8/8/8/8/5PPP/6K1 w - - 0 1
+skill: threat-recognition
+task: find-defensive-move
+difficulty: foundation
+verify-depth: 3
+solution: h2h3
+accept: auto
+instruction: White to move. Before you attack, ask what Black threatens. Find a move that stops it.
+why: Most lost games start with one move that ignored the opponent's threat. A quick threat scan every move prevents them.
+hint: Look at the black rook on d8. Where can it go with check?
+hint: Your king on g1 is boxed in by its own pawns on f2, g2 and h2.
+hint: Give the king an escape square, or guard the first rank.
+explanation: Black threatens Rd1, which would be checkmate on the back rank. Making an escape square (h3, g3 and similar) or guarding d1 stops it. Moves such as Rxf7 lose straight away to Rd1#.
+
+[exercise]
+id: fc-threat-f2-attack
+set: foundation-core
+version: 1.0
+fen: rnb1k1nr/pppp1ppp/8/2b1p3/2B1P2q/3P4/PPP2PPP/RNBQK1NR w KQkq - 1 4
+skill: threat-recognition
+task: identify-threat
+difficulty: developing
+verify-depth: 3
+solution: d1e2
+accept: auto
+instruction: White to move. Black's queen and bishop are aiming at the same square. Spot the threat and defend against it.
+why: Early queen attacks on f2 (or f7) catch many players. Seeing the two attackers lined up is the whole defence.
+hint: Which white square do both the queen on h4 and the bishop on c5 attack?
+hint: f2 is defended only by your king.
+hint: Add a defender to f2, or block the queen's path to it.
+explanation: Black threatens Qxf2#. Qe2 defends f2 and keeps your pieces flexible. Qf3, Qd2, Nh3 and g3 also stop the mate. Natural-looking moves like Nf3 allow Qxf2#.
+
+[exercise]
+id: fc-vision-knight-fork
+set: foundation-core
+version: 1.0
+fen: 2r3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1
+skill: tactical-vision
+task: find-best-move
+difficulty: foundation
+verify-depth: 4
+solution: d5e7
+accept: auto
+instruction: White to move and win material. Look for one move that attacks two targets at once.
+why: Forks win material because the opponent can only save one piece per move.
+hint: Knights are the best forking pieces. Which squares can the knight on d5 reach?
+hint: A check is the strongest first attack: the king must move.
+hint: From e7 the knight checks g8 and attacks c8.
+explanation: Ne7+ checks the king and attacks the rook on c8. After the king moves, Nxc8 wins the rook.
+
+[exercise]
+id: fc-vision-skewer
+set: foundation-core
+version: 1.0
+fen: 8/8/B7/3k4/8/K7/P7/7q w - - 0 1
+skill: tactical-vision
+task: find-best-move
+difficulty: developing
+verify-depth: 4
+solution: a6b7
+accept: auto
+instruction: White to move. Black's king and queen are on the same diagonal. Use it to win the queen.
+why: A skewer attacks a valuable piece that must move, exposing the piece behind it. Lines through the king are the first place to look.
+hint: Trace the long diagonal from a8 to h1.
+hint: Check the king along that diagonal, from a square it cannot reach.
+hint: Bb7+ forces the king off the line, and the bishop then sees h1.
+explanation: Bb7+ checks the king along the a8-h1 diagonal. Every king move leaves the diagonal, and Bxh1 wins the queen.
+
+[exercise]
+id: fc-awareness-back-rank-mate
+set: foundation-core
+version: 1.0
+fen: 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1
+skill: tactical-awareness
+task: find-best-move
+difficulty: foundation
+verify-depth: 2
+solution: d1d8
+accept: auto
+instruction: White to move. Check every forcing move first: is there a checkmate?
+why: Checking checks, captures and threats before a quiet move is the habit that finds wins like this one.
+hint: Look at Black's king. Can it escape forward?
+hint: The pawns on f7, g7 and h7 block their own king.
+hint: A rook check on the eighth rank cannot be met.
+explanation: Rd8# is checkmate. The king has no flight square because its own pawns block f7, g7 and h7, and nothing can block or capture on d8.
+
+[exercise]
+id: fc-awareness-mate-before-material
+set: foundation-core
+version: 1.0
+fen: 5r1k/6pp/8/q3Q3/8/2B5/5PPP/6K1 w - - 0 1
+skill: tactical-awareness
+task: find-best-move
+difficulty: intermediate
+verify-depth: 2
+solution: e5g7
+accept: auto
+instruction: White to move. You can win Black's queen, but there is something even better. Find it.
+why: When you see a good move, look for a better one. Checks and mates come before winning material.
+hint: Bxa5 wins the queen. Now look for checks.
+hint: Your bishop on c3 and queen on e5 are on the same diagonal.
+hint: The queen can land on g7 protected by the bishop.
+explanation: Qxg7# is checkmate: the bishop on c3 protects the queen, so the king cannot take it, and g8 is covered. Bxa5 wins the queen but lets the game go on.
+
+[exercise]
+id: fc-safety-count-defenders
+set: foundation-core
+version: 1.0
+fen: 4k3/p4p2/8/4p3/2B5/5N2/8/4K3 w - - 0 1
+skill: material-safety
+task: find-winning-capture
+difficulty: foundation
+verify-depth: 4
+solution: f3e5
+accept: auto
+instruction: White to move. Two black pawns can be captured. Only one capture is safe. Take it.
+why: Before any capture, count attackers and defenders. Taking a defended pawn with a piece usually just gives the piece away.
+hint: Which black piece defends f7?
+hint: Which black piece defends e5?
+hint: The e5 pawn has no defenders.
+explanation: Nxe5 wins a pawn for free. Bxf7+ looks forcing, but Kxf7 wins the bishop for a pawn.
+
+[exercise]
+id: fc-safety-forked-pieces
+set: foundation-core
+version: 1.0
+fen: 6k1/5pp1/7p/4n3/2R5/5BP1/5P1P/6K1 w - - 0 1
+skill: material-safety
+task: find-defensive-move
+difficulty: developing
+verify-depth: 4
+tolerance: 20
+solution: c4c3
+accept: auto
+instruction: White to move. Black's knight attacks both your rook and your bishop. Find a move that keeps both safe.
+why: When two pieces are attacked, look for one move that saves one piece and defends the other.
+hint: List what the knight on e5 attacks.
+hint: Your rook is worth more than the knight, so defending it is not enough. The rook must move, and protect the bishop from its new square.
+hint: The rook can move to a safe square on the third rank and guard f3.
+explanation: Rc3 moves the rook out of attack and defends the bishop, so Nxf3+ is met by Rxf3. Rf4 works the same way, and the check Rc8+ first is also fine. Defending the rook with Be2 or Bd5 is not enough: Nxc4 still trades your rook for a knight.
+
+[exercise]
+id: fc-calculation-queen-sacrifice
+set: foundation-core
+version: 1.0
+fen: r5k1/5ppp/8/8/3Q4/8/5PPP/3R2K1 w - - 0 1
+skill: calculation
+task: calculate-sequence
+difficulty: developing
+verify-depth: 4
+solution: d4d8 a8d8 d1d8
+accept: d4d8
+instruction: White to move and mate in two. Play the whole line: the app will make Black's forced reply.
+why: Calculation means following a forcing line to the end before you play it, including your opponent's only reply.
+hint: Every move in this line is a check or a capture.
+hint: Black's rook is the only piece guarding the back rank.
+hint: Qd8+ forces Rxd8, and then your rook recaptures with mate.
+explanation: 1.Qd8+ Rxd8 (forced) 2.Rxd8#. The queen deflects the only defender of the back rank.
+
+[exercise]
+id: fc-calculation-discovered-attack
+set: foundation-core
+version: 1.0
+fen: 3q2k1/5ppp/8/8/8/3B4/5PPP/3R2K1 w - - 0 1
+skill: calculation
+task: calculate-sequence
+difficulty: intermediate
+verify-depth: 4
+solution: d3h7 g8h7 d1d8
+accept: d3h7
+instruction: White to move. Your bishop is blocking your rook's attack on the black queen. Calculate the best way to move it and play the line out.
+why: A discovered attack is strongest when the piece that moves also attacks something, ideally with check.
+hint: Any bishop move uncovers the rook's attack on d8.
+hint: If the bishop move is not a check, Black simply moves the queen.
+hint: Bxh7+ is a check, so Black has no time to save the queen.
+explanation: 1.Bxh7+ Kxh7 2.Rxd8. The bishop is given up with check, and the uncovered rook takes the queen.
+
+[exercise]
+id: fc-king-stop-the-battery
+set: foundation-core
+version: 1.0
+fen: 6k1/5ppp/3b4/8/7q/8/2Q2PPP/5RK1 w - - 0 1
+skill: king-safety
+task: find-defensive-move
+difficulty: foundation
+verify-depth: 3
+solution: g2g3
+accept: auto
+instruction: White to move. Black's queen and bishop are both pointing at your king. Defend.
+why: A queen backed by a bishop next to your king is the most common mating pattern. Break the line before it lands.
+hint: Which square near your king do the queen and bishop both attack?
+hint: Qxh2 would be checkmate because your rook takes away f1.
+hint: Block the bishop's diagonal with a pawn, ideally gaining time on the queen.
+explanation: g3 blocks the bishop's diagonal to h2 and attacks the queen, so Black's mating idea Qxh2# is gone. h3 also holds, and Qc8+ forces Bf8, which takes the bishop off the attack. Rook moves lose the h2 pawn with check.
+
+[exercise]
+id: fc-king-long-diagonal
+set: foundation-core
+version: 1.0
+fen: 6k1/1b3ppp/8/6q1/8/8/5PPP/3Q1RK1 w - - 0 1
+skill: king-safety
+task: find-defensive-move
+difficulty: developing
+verify-depth: 3
+solution: f2f3
+accept: auto
+instruction: White to move. Black threatens checkmate on g2. Find a safe defence.
+why: The long diagonal is a highway to a castled king. Spot a bishop aimed at g2 or g7 early.
+hint: Follow the diagonal from the bishop on b7 to your king.
+hint: The queen on g5 and the bishop together attack g2.
+hint: Put a pawn on the diagonal so the bishop no longer supports the queen.
+explanation: f3 blocks the b7 bishop, so g2 is no longer under double attack and the mate threat is gone. g3 and g4 also defend. Blocking with the queen on d5 or f3 just loses it to the bishop.
+
+[exercise]
+id: fc-development-tempo
+set: foundation-core
+version: 1.0
+fen: rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3
+skill: development
+task: find-best-move
+difficulty: foundation
+positional: yes
+verify-depth: 2
+solution: b1c3
+accept: b1c3
+instruction: White to move. Black's queen came out early. Develop a piece and attack the queen in the same move.
+why: Developing with tempo means your opponent must spend a move rescuing the queen while you add another piece to the game.
+hint: Which of your minor pieces is still on its starting square?
+hint: The queen is on d5. Which developing move attacks d5?
+hint: The knight from b1 has a natural square that hits d5.
+explanation: Nc3 develops a knight toward the centre and attacks the queen, so Black must move her again. This is the main reason the early queen sortie is risky.
+
+[exercise]
+id: fc-development-last-minor
+set: foundation-core
+version: 1.0
+fen: r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7
+skill: development
+task: find-best-move
+difficulty: developing
+positional: yes
+verify-depth: 2
+solution: c1g5
+accept: c1e3 c1g5
+instruction: White to move. Develop your last undeveloped minor piece to an active square.
+why: Finish developing your minor pieces before starting operations. A bishop left on c1 blocks the rook on a1.
+hint: Which white minor piece has not moved yet?
+hint: The bishop on c1 has two useful squares on its diagonal.
+hint: Bg5 pins the knight on f6 to the queen; Be3 challenges Black's bishop on c5.
+explanation: Bg5 develops with a pin on the f6 knight. Be3 is also good: it challenges Black's active bishop. Either connects your rooks once the queen moves.
+
+[exercise]
+id: fc-pawns-rule-of-the-square
+set: foundation-core
+version: 1.0
+fen: 7k/8/8/8/1p6/8/5K2/8 w - - 0 1
+skill: pawn-structure
+task: find-defensive-move
+difficulty: developing
+verify-depth: 8
+solution: f2e3
+accept: auto
+instruction: White to move. Stop Black's passed pawn before it queens.
+why: A passed pawn has no enemy pawns in its way. Use the rule of the square: if your king can step into the pawn's square, it catches the pawn.
+hint: Draw the square from b4 down to b1 and across to e1 and e4.
+hint: Your king must step inside that square this move.
+hint: Head toward the pawn diagonally to gain time.
+explanation: Ke3 steps into the pawn's square: after b3 Kd2 b2 Kc2 the king catches the pawn. Ke2 and Ke1 also enter the square. Any other move lets the pawn queen.
+
+[exercise]
+id: fc-pawns-breakthrough
+set: foundation-core
+version: 1.0
+fen: 7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1
+skill: pawn-structure
+task: find-best-move
+difficulty: advanced
+verify-depth: 9
+solution: b5b6
+accept: auto
+instruction: White to move. Three pawns against three. Break through and make a queen.
+why: Pawn structures decide endgames. With pawns on the fifth rank facing pawns on the seventh, a sacrifice in the middle can force a passed pawn.
+hint: The black king is too far away to help.
+hint: Sacrifice the middle pawn first.
+hint: After b6, whichever pawn captures, push the pawn beside the gap.
+explanation: 1.b6! If 1...cxb6 2.a6! bxa6 3.c6 and the c-pawn queens. If 1...axb6 2.c6! bxc6 3.a6. Black's king is too far away to stop the new passed pawn.

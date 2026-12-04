@@ -1,9 +1,12 @@
 #include "chess_coach/chess_core.h"
 #include "chess_coach/api.h"
 #include "chess_coach/training/training_content.h"
+#include "chess_coach/training/training_session.h"
 #include "chess_coach/game.h"
 
+#include <algorithm>
 #include <cassert>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -172,6 +175,76 @@ void test_c_api() {
     assert(training_json.find("\"ok\":true")!=std::string::npos);
     assert(training_json.find("\"evidence\":\"TLE1|")!=std::string::npos);
     cc_free_string(training);
+    // Exercises without a "set" keep the original starter catalog provenance;
+    // exercises that name their set record it.
+
+    content.metadata={{"set","foundation-core"}};content.source.source_version="1.0";
+    content.content_id=chess_coach::training::stable_training_content_id(content);
+    const std::string core_encoded=chess_coach::training::serialize(content);
+    const char* core_training=cc_evaluate_training_attempt_json(core_encoded.c_str(),"player","client",1000,2000,0,"d1a4");
+    const std::string core_json(core_training);
+    assert(core_json.find("\"ok\":true")!=std::string::npos);
+    const auto session_of=[](const std::string& json){
+        const auto start=json.find("\"session\":\"")+11;
+        return chess_coach::training::deserialize_training_session(json.substr(start,json.find('"',start)-start));
+    };
+    const auto starter_session=session_of(training_json);
+    assert(starter_session&&starter_session->catalog_version=="foundation-starter/1.0");
+    const auto core_session=session_of(core_json);
+    assert(core_session&&core_session->catalog_version=="foundation-core/1.0");
+    cc_free_string(core_training);
+
+    const char* legal=cc_legal_moves_json("4k3/8/8/8/8/8/8/4K2R w K - 0 1");
+    const std::string legal_json(legal);
+    assert(legal_json.find("\"ok\":true")!=std::string::npos);
+    assert(legal_json.find("\"sideToMove\":\"w\"")!=std::string::npos);
+    assert(legal_json.find("\"inCheck\":false")!=std::string::npos);
+    assert(legal_json.find("{\"uci\":\"e1g1\",\"san\":\"O-O\"}")!=std::string::npos);
+    cc_free_string(legal);
+    const char* checked=cc_legal_moves_json("4k3/8/8/8/8/8/8/4K2r w - - 0 1");
+    assert(std::string(checked).find("\"inCheck\":true")!=std::string::npos);
+    cc_free_string(checked);
+    const char* invalid=cc_legal_moves_json("not a fen");
+    assert(std::string(invalid).find("\"ok\":false")!=std::string::npos);
+    cc_free_string(invalid);
+}
+
+// Every shipped Foundation Core exercise must be judged solved for its own
+// solution and every acceptable move, and unsolved for some other legal move,
+// when it goes through the same C API the Android app calls.
+void test_foundation_core_catalog_through_c_api() {
+    std::ifstream input(FOUNDATION_CORE_CATALOG_PATH);
+    assert(input);
+    int count=0;
+    for(std::string record;std::getline(input,record);){
+        if(record.empty())continue;
+        auto content=chess_coach::training::deserialize_training_content(record);
+        assert(content);
+        assert(content->metadata.count("instruction")&&content->metadata.count("explanation")&&content->metadata.count("hint.1"));
+        assert(content->metadata.at("set")=="foundation-core");
+        const auto evaluate=[&](const std::string& csv){
+            const char* raw=cc_evaluate_training_attempt_json(record.c_str(),"player","client",1000,2000,0,csv.c_str());
+            const std::string json(raw);cc_free_string(raw);
+            assert(json.find("\"ok\":true")!=std::string::npos);
+            return json.find("\"solved\":true")!=std::string::npos;
+        };
+        std::string solution;
+        for(const auto& move:content->solution_moves){if(!solution.empty())solution+=',';solution+=move;}
+        assert(evaluate(solution));
+        const bool sequence=content->task_type==chess_coach::training::TrainingTaskType::CalculateSequence;
+        if(!sequence)for(const auto& move:content->acceptable_moves)assert(evaluate(move));
+        auto position=chess_coach::Position::from_fen(content->fen);
+        assert(position);
+        bool checked_wrong=false;
+        for(const auto& move:position->legal_moves()){
+            const auto uci=position->move_to_uci(move);
+            if(std::binary_search(content->acceptable_moves.begin(),content->acceptable_moves.end(),uci))continue;
+            assert(!evaluate(uci));checked_wrong=true;break;
+        }
+        assert(checked_wrong);
+        ++count;
+    }
+    assert(count==16);
 }
 
 } // namespace
@@ -183,5 +256,6 @@ int main() {
     test_terminal_and_draw_states();
     test_san_and_game_representation();
     test_c_api();
+    test_foundation_core_catalog_through_c_api();
     std::cout << "all ChessCore tests passed\n";
 }

@@ -123,6 +123,16 @@ Android-first chess coaching platform. Chess truth, diagnosis, evidence, player 
 - Private calibration datasets excluded from Git by default
 - No automatic tuning, transfer inference, PM1.1 policy changes, or Adaptive Training
 
+### Foundation Core training set and Android 0.4
+
+- 16 engine-checked exercises (two per skill), each with its own instruction, hints and explanation
+- Authoring tool that validates positions, acceptable moves and scripted replies before writing `TC1`
+- Multi-move calculation exercises: the app plays the authored defence, or a computer reply after a deviation
+- `cc_legal_moves_json` C API so the board shows legal moves without judging answers itself
+- Board with coordinates, legal-move markers, last-move and check highlights, orientation for the side to move, promotion choice and TalkBack labels
+- Play as White or Black at three levels; computer thinks off the main thread; games saved once with their real result
+- Per-skill progress on the Progress tab; learning-evidence export format unchanged
+
 ## Repository layout
 
 - `core/` shared C++20 chess-intelligence systems

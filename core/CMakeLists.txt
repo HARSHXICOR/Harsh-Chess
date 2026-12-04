@@ -53,6 +53,8 @@ target_link_libraries(chess_coach_core PUBLIC Threads::Threads)
 
 add_executable(core_tests tests/core_tests.cpp)
 target_link_libraries(core_tests PRIVATE chess_coach_core)
+target_compile_definitions(core_tests PRIVATE
+    FOUNDATION_CORE_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../content/training/foundation-core.tc1")
 add_executable(uci_tests tests/uci_tests.cpp)
 target_link_libraries(uci_tests PRIVATE chess_coach_core)
 add_executable(engine_tests tests/engine_tests.cpp)
@@ -96,6 +98,10 @@ target_link_libraries(player_model_calibration PRIVATE player_model_calibration_
 add_executable(player_model_calibration_prepare
     ../tools/player_model_calibration/prepare_main.cpp)
 target_link_libraries(player_model_calibration_prepare PRIVATE player_model_calibration_support)
+add_executable(training_content_build
+    ../tools/training_content/build_catalog.cpp)
+target_compile_options(training_content_build PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(training_content_build PRIVATE chess_coach_core)
 add_executable(player_model_calibration_tests
     tests/player_model_calibration_tests.cpp)
 target_link_libraries(player_model_calibration_tests PRIVATE player_model_calibration_support)
@@ -143,5 +149,9 @@ add_test(NAME coaching_decision_tests COMMAND coaching_decision_tests)
 add_test(NAME training_engine_tests COMMAND training_engine_tests)
 add_test(NAME training_results_tests COMMAND training_results_tests)
 add_test(NAME player_model_source_investigation COMMAND player_model_source_investigation)
+add_test(NAME foundation_core_catalog_current
+    COMMAND training_content_build --check
+        ${CMAKE_CURRENT_SOURCE_DIR}/../content/training/foundation-core.authoring.txt
+        ${CMAKE_CURRENT_SOURCE_DIR}/../content/training/foundation-core.tc1)
 add_test(NAME player_model_calibration_tests COMMAND player_model_calibration_tests)
 add_test(NAME player_model_calibration_preparation_tests COMMAND player_model_calibration_preparation_tests)
